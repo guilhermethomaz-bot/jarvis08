@@ -1,0 +1,2402 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>JARVIS SP08 — MÁXIMO Unificado</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --y:#FFE600;--bl:#063361;--w:#fff;--dk:#1a1a2e;
+  --gn:#1b5e20;--gnm:#43a047;--gnbg:#e8f5e9;
+  --am:#e65100;--ambg:#fff3e0;
+  --rd:#b71c1c;--rdbg:#ffebee;
+  --sl:#455a64;--slbg:#eceff1;
+  --g:#f0f2f5;--g2:#fafbfc;--bdr:#e0e4ec;
+  --sh:0 2px 16px rgba(6,51,97,.10);
+  --sh2:0 8px 32px rgba(6,51,97,.18);
+  --blu:#1565c0;--blul:#e3f0ff;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#dde3ef;color:var(--dk);min-height:100vh}
+
+/* ─── HEADER ─── */
+#hdr{background:linear-gradient(135deg,#041f40 0%,#063361 60%,#0a4a8c 100%);padding:0 24px;border-bottom:4px solid var(--y);position:sticky;top:0;z-index:300;display:flex;justify-content:space-between;align-items:center;min-height:68px;gap:12px;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.hdr-l{display:flex;align-items:center;gap:14px}
+.hdr-logo-wrap{width:44px;height:44px;border-radius:10px;background:var(--y);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hdr-text .sub{font-size:9px;font-weight:700;color:#7fa8d4;letter-spacing:1.5px;text-transform:uppercase}
+.hdr-text h1{font-size:20px;font-weight:900;color:var(--y);letter-spacing:.5px;line-height:1.1}
+.hdr-text .tag{font-size:10px;color:#aac4e0;font-style:italic}
+.hdr-r{display:flex;align-items:center;gap:12px}
+.upd-box{text-align:right}
+#upd-lbl{font-size:9px;color:#7fa8d4;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+#upd{background:var(--y);color:var(--bl);padding:3px 10px;border-radius:10px;font-size:10px;font-weight:800;white-space:nowrap;margin-top:2px;display:inline-block}
+.upload-zone-mini{display:flex;gap:8px}
+.ulb{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,230,0,.4);color:var(--y);border-radius:8px;padding:7px 12px;font-size:10px;font-weight:800;cursor:pointer;letter-spacing:.3px;white-space:nowrap;transition:all .2s;position:relative;display:flex;align-items:center;gap:5px}
+.ulb:hover{background:var(--y);color:var(--bl)}
+.ulb input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;width:100%;height:100%}
+.ulb .badge{background:var(--gn);color:#fff;border-radius:50%;width:14px;height:14px;font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ulb .badge.loaded{background:#43a047}
+.ulb .badge.pending{background:#455a64}
+
+/* ─── NAV ─── */
+#main-nav{display:flex;background:#041f40;padding:0 24px;border-bottom:3px solid var(--y);overflow-x:auto}
+.nav-tab{background:transparent;border:none;color:#7fa8d4;padding:11px 20px;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}
+.nav-tab.active{color:var(--y);border-bottom-color:var(--y)}
+.nav-tab:hover:not(.active){color:#c8ddf5}
+
+/* ─── PAGES ─── */
+.page{display:none}.page.active{display:block}
+
+/* ─── UPLOAD ZONE ─── */
+#upzone{margin:16px 24px;border:2px dashed #b0c4de;border-radius:14px;background:var(--w);position:relative;text-align:center;transition:all .2s;cursor:pointer}
+#upzone .uz-inner{padding:28px 20px;pointer-events:none}
+#upzone .ico{font-size:36px;margin-bottom:10px}
+#upzone p{font-size:13px;color:#555;font-weight:600}
+#upzone p.sub2{font-size:11px;color:#aaa;margin-top:4px}
+#upzone:hover{border-color:var(--bl);background:#f0f4ff}
+#upzone.drag{border-color:var(--y);background:#fffde7;border-style:solid}
+.upload-split{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 24px}
+.upload-card{background:var(--w);border-radius:12px;border:2px dashed var(--bdr);padding:18px;text-align:center;cursor:pointer;transition:all .2s;position:relative}
+.upload-card input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0;width:100%;height:100%}
+.upload-card:hover{border-color:var(--bl);background:#f0f4ff}
+.upload-card.loaded{border-color:var(--gnm);background:var(--gnbg);border-style:solid}
+.uc-ico{font-size:28px;margin-bottom:8px}
+.uc-title{font-size:12px;font-weight:800;color:var(--bl);margin-bottom:3px}
+.uc-sub{font-size:10px;color:#888}
+.uc-status{font-size:11px;font-weight:700;margin-top:6px;color:var(--gn);display:none}
+
+/* ─── SUMMARY ─── */
+#sumrow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:0 24px 0;margin-bottom:0}
+@media(max-width:900px){#sumrow{grid-template-columns:repeat(3,1fr)}}
+.sc{background:var(--w);border-radius:12px;padding:14px 16px;border-top:4px solid var(--bdr);box-shadow:var(--sh);transition:all .2s}
+.sc:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.sc .lbl{font-size:9px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.sc .val{font-size:24px;font-weight:900;line-height:1}
+.sc .sub{font-size:10px;color:#888;margin-top:3px}
+.sc.blue{border-top-color:var(--bl)}.sc.green{border-top-color:var(--gnm)}
+.sc.amber{border-top-color:var(--am)}.sc.red{border-top-color:var(--rd)}.sc.yellow{border-top-color:var(--y)}
+
+/* ─── SECTION HEADER ─── */
+.sec-wrap{padding:14px 24px}
+.sec-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sec-hdr h2{font-size:14px;font-weight:800;color:var(--bl);display:flex;align-items:center;gap:8px}
+.sec-hdr h2::before{content:'';display:block;width:4px;height:18px;background:var(--y);border-radius:2px}
+
+/* ─── EXEC GRID ─── */
+#exec-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;padding:12px 24px 24px}
+@media(max-width:1200px){#exec-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:900px){#exec-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){#exec-grid{grid-template-columns:repeat(2,1fr)}}
+
+/* ─── EXEC CARD ─── */
+.ec{background:var(--w);border-radius:14px;overflow:hidden;cursor:pointer;box-shadow:var(--sh);border:2px solid var(--bdr);transition:all .25s}
+.ec:hover{transform:translateY(-4px);box-shadow:var(--sh2);border-color:var(--bl)}
+.ec.s-meta{border-color:#1b5e20}.ec.s-verde{border-color:var(--gnm)}.ec.s-atencao{border-color:var(--am)}.ec.s-critico{border-color:var(--rd)}.ec.s-rampa{border-color:var(--sl)}
+.ec-head{background:linear-gradient(135deg,#041f40,#0d5cad);padding:10px 10px 8px;display:flex;justify-content:space-between;align-items:flex-start;position:relative;min-height:52px}
+.ec-dot{width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.6);flex-shrink:0;margin-top:2px}
+.ec-atg{padding:3px 8px;border-radius:6px;font-size:13px;font-weight:900;border:1.5px solid rgba(255,255,255,.4);color:#fff;backdrop-filter:blur(4px)}
+.atg-meta{background:rgba(27,94,32,.9)}.atg-verde{background:rgba(46,125,50,.85)}.atg-atencao{background:rgba(230,81,0,.85)}.atg-critico{background:rgba(183,28,28,.85)}.atg-rampa{background:rgba(69,90,100,.8)}.atg-nd{background:rgba(80,80,80,.6)}
+.ec-body{padding:10px 11px 11px}
+.ec-name{font-size:12px;font-weight:800;color:var(--dk);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ec-cargo{font-size:9px;font-weight:700;color:var(--bl);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px}
+.ec-cargo.e3{color:#6a1b9a}
+.mini-bars{display:flex;flex-direction:column;gap:3px}
+.mb{display:flex;align-items:center;gap:4px}
+.mb-l{font-size:8px;color:#aaa;width:14px;text-align:right;flex-shrink:0}
+.mb-tr{flex:1;height:4px;background:#eee;border-radius:2px;overflow:hidden}
+.mb-fi{height:4px;border-radius:2px;transition:width .6s ease}
+.mb-v{font-size:8px;font-weight:700;width:28px;text-align:right;flex-shrink:0}
+/* carteira strip */
+.ec-carteira{margin-top:7px;padding-top:7px;border-top:1px solid var(--bdr)}
+.ec-c-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.ec-c-lbl{font-size:8px;color:#aaa}
+.ec-c-val{font-size:9px;font-weight:700}
+.ec-c-bar{height:3px;background:#eee;border-radius:2px;margin-top:1px}
+.ec-c-fill{height:3px;border-radius:2px}
+
+/* ─── PANEL ─── */
+#overlay{position:fixed;inset:0;background:rgba(4,31,64,.55);z-index:400;display:none;backdrop-filter:blur(3px)}
+#panel{position:fixed;right:-660px;top:0;bottom:0;width:640px;max-width:100vw;background:var(--w);z-index:401;display:flex;flex-direction:column;box-shadow:-6px 0 40px rgba(0,0,0,.25);transition:right .3s cubic-bezier(.4,0,.2,1);overflow:hidden}
+#panel.open{right:0}
+#overlay.open{display:block}
+.ph{background:linear-gradient(135deg,#041f40,#0d5cad);padding:0 18px;display:flex;align-items:center;gap:14px;min-height:76px;flex-shrink:0}
+.ph-info{flex:1}.ph-info h2{font-size:17px;font-weight:900;color:var(--y)}
+.ph-info .pc{font-size:10px;color:#7fa8d4;font-weight:600;margin-top:3px}
+.ph-atg{text-align:center;padding:8px 14px;border-radius:10px;border:2px solid rgba(255,255,255,.2)}
+.ph-atg .pa-n{font-size:26px;font-weight:900;color:var(--y);line-height:1}
+.ph-atg .pa-l{font-size:8px;color:#aac4e0;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.btn-x{background:none;border:none;color:#7fa8d4;font-size:24px;cursor:pointer;padding:6px;flex-shrink:0;line-height:1;transition:color .15s}
+.btn-x:hover{color:var(--y)}
+.ptabs{display:flex;background:#041f40;padding:0 18px;border-bottom:3px solid var(--y);flex-shrink:0;overflow-x:auto;gap:0}
+.ptab{background:transparent;border:none;color:#7fa8d4;padding:10px 13px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-3px;transition:all .15s}
+.ptab.active{color:var(--y);border-bottom-color:var(--y)}
+.pbody{flex:1;overflow-y:auto;padding:16px;scroll-behavior:smooth}
+.pbody::-webkit-scrollbar{width:4px}.pbody::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px}
+
+/* ─── PANEL CONTENT ─── */
+.kpi-card{background:var(--g2);border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid var(--bdr)}
+.kc-title{font-size:9px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.krow{margin-bottom:9px}
+.kr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px}
+.kn{font-size:12px;color:var(--dk);font-weight:600}
+.kp{font-size:9px;color:#bbb;margin-left:3px}
+.kvals{display:flex;align-items:center;gap:6px}
+.ka{font-size:12px;font-weight:800}
+.kr{font-size:10px;color:#aaa}
+.kg{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px}
+.kg.n{background:var(--rdbg);color:var(--rd)}.kg.p{background:var(--gnbg);color:var(--gn)}
+.ktrack{background:#eee;border-radius:4px;height:8px;position:relative;overflow:hidden}
+.kfill{height:8px;border-radius:4px;transition:width .6s ease}
+.k100m{position:absolute;top:0;bottom:0;width:2px;background:rgba(6,51,97,.25);border-radius:1px;left:50%}
+.knote{font-size:9px;color:#aaa;font-style:italic;margin-top:2px}
+.knopeso{font-size:9px;color:var(--rd)}
+.gbox{border-radius:9px;padding:11px 13px;margin-bottom:12px;border:1px solid}
+.gbox.ok{background:var(--gnbg);border-color:var(--gnm)}.gbox.warn{background:var(--ambg);border-color:var(--am)}.gbox.crit{background:var(--rdbg);border-color:var(--rd)}
+.gbox-t{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.gi{display:flex;gap:6px;align-items:flex-start;margin-bottom:3px}
+.gd{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.gt{font-size:11px;color:var(--dk);line-height:1.4}
+.gt b{color:var(--bl)}
+.pace{background:var(--bl);border-radius:9px;padding:12px;margin-bottom:12px;color:#fff}
+.pace-t{font-size:9px;font-weight:800;color:#7fa8d4;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.pace-r{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.pace-l{font-size:11px;color:#aac4e0;flex:0 0 110px}
+.pace-bar{flex:1;height:6px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
+.pace-f{height:6px;border-radius:3px;transition:width .5s}
+.pace-v{font-size:11px;font-weight:800;color:var(--y);flex:0 0 44px;text-align:right}
+
+/* carteira panel */
+.cart-section{background:var(--g2);border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid var(--bdr)}
+.cart-title{font-size:9px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px}
+.seller-row{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:7px;background:#fff;border:1px solid var(--bdr);margin-bottom:5px;cursor:pointer;transition:all .15s}
+.seller-row:hover{border-color:var(--bl);background:#f0f4ff}
+.sr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sr-name{font-size:11px;font-weight:700;color:var(--dk);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sr-mes{font-size:9px;color:#aaa}
+.sr-tpv{font-size:11px;font-weight:800}
+.sr-flags{display:flex;gap:3px}
+.sr-flag{font-size:9px;padding:1px 4px;border-radius:3px;font-weight:700}
+.flag-pt{background:#e3f0ff;color:#1565c0}
+.flag-px{background:#e8f5e9;color:#1b5e20}
+.flag-opf{background:#f3e5f5;color:#6a1b9a}
+.flag-swe{background:#fff3e0;color:#e65100}
+.flag-ok{background:var(--gnbg);color:var(--gn)}
+.flag-warn{background:var(--ambg);color:var(--am)}
+.flag-crit{background:var(--rdbg);color:var(--rd)}
+.alert-banner{border-radius:8px;padding:9px 12px;margin-bottom:8px;font-size:11px;font-weight:700;display:flex;align-items:flex-start;gap:8px}
+.ab-icon{font-size:16px;flex-shrink:0}
+.ab-txt{line-height:1.5}
+.ab-crit{background:var(--rdbg);color:var(--rd);border:1px solid #ffcdd2}
+.ab-warn{background:var(--ambg);color:var(--am);border:1px solid #ffcc80}
+.ab-ok{background:var(--gnbg);color:var(--gn);border:1px solid #a5d6a7}
+
+/* plan */
+.diag{background:linear-gradient(135deg,#eef4fb,#e8f0fe);border-left:3px solid var(--bl);padding:11px 13px;border-radius:0 9px 9px 0;margin-bottom:10px;font-size:12px;color:var(--dk);line-height:1.6}
+.obj{background:var(--y);padding:9px 13px;border-radius:8px;font-size:12px;font-weight:700;color:var(--bl);margin-bottom:12px}
+.wtabs{display:flex;gap:5px;margin-bottom:9px;flex-wrap:wrap}
+.wt{background:var(--g);border:1.5px solid var(--bdr);border-radius:6px;padding:4px 9px;font-size:10px;font-weight:700;cursor:pointer;color:#888;transition:all .15s;white-space:nowrap}
+.wt.active{background:var(--bl);border-color:var(--bl);color:var(--y)}
+.wt.cw{border-color:var(--am);color:var(--am)}
+.wt.cw.active{background:var(--am);border-color:var(--am);color:#fff}
+.wc{background:var(--g2);border-radius:9px;padding:11px 13px;border:1px solid var(--bdr)}
+.wtema{font-size:12px;font-weight:800;color:var(--bl);display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.wtb{background:var(--y);color:var(--bl);padding:2px 8px;border-radius:5px;font-size:9px;font-weight:800}
+.wtb.cw{background:var(--am);color:#fff}
+.wprog{display:flex;align-items:center;gap:8px;margin-bottom:9px;padding:7px 10px;background:#fff;border-radius:7px;border:1px solid var(--bdr)}
+.wp-l{font-size:10px;color:#888;flex:1}
+.wp-bar{flex:2;height:5px;background:#eee;border-radius:3px;overflow:hidden}
+.wp-f{height:5px;border-radius:3px;transition:width .4s}
+.wp-v{font-size:11px;font-weight:800;color:var(--dk);white-space:nowrap}
+.ai{display:flex;gap:9px;margin-bottom:8px;align-items:flex-start}
+.chk{width:18px;height:18px;border-radius:5px;border:2px solid var(--bdr);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:all .15s}
+.chk:hover{border-color:var(--bl)}.chk.done{background:var(--gnm);border-color:var(--gnm)}.chk.done::after{content:'✓';color:#fff;font-size:9px;font-weight:900}
+.chk.urg{border-color:var(--rd)}
+.at{font-size:12px;color:var(--dk);line-height:1.55;flex:1}
+.at.done{text-decoration:line-through;color:#bbb}.at.urg{color:var(--rd);font-weight:600}
+
+/* sim */
+.sim{background:linear-gradient(135deg,#041f40,#0d5cad);border-radius:11px;padding:14px;margin-bottom:12px}
+.sim-t{font-size:10px;font-weight:800;color:var(--y);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px}
+.sim-top{display:flex;gap:10px;margin-bottom:12px;align-items:stretch}
+.sim-atg{flex:0 0 86px;text-align:center;background:rgba(255,255,255,.1);border-radius:9px;padding:10px 8px;border:2px solid rgba(255,230,0,.3)}
+.sa-n{font-size:30px;font-weight:900;color:var(--y);line-height:1}
+.sa-l{font-size:8px;font-weight:700;color:#aac4e0;text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+.sa-d{font-size:11px;font-weight:700;margin-top:4px}
+.sim-info{flex:1;display:flex;flex-direction:column;gap:5px}
+.si-r{display:flex;align-items:center;gap:6px;font-size:11px;color:#aac4e0}
+.si-v{font-weight:700;color:#fff}
+.si-badge{background:var(--y);color:var(--bl);padding:1px 7px;border-radius:3px;font-size:10px;font-weight:800}
+.si-ng{color:#ff8a80;font-weight:700;font-size:10px}
+.sim-hint{background:rgba(255,255,255,.08);border-radius:6px;padding:8px 10px;font-size:11px;color:#cce0f7;line-height:1.5;margin-top:4px}
+.sliders{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sli{background:rgba(255,255,255,.08);border-radius:7px;padding:8px 10px;border:1px solid rgba(255,255,255,.1)}
+.sli-t{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sli-n{font-size:10px;font-weight:700;color:#aac4e0}
+.sli-v{font-size:13px;font-weight:900;color:var(--y)}
+.sli-p{font-size:9px;color:#4a7aa8}
+.sli-dis{opacity:.4;pointer-events:none}
+input[type=range]{width:100%;-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(255,255,255,.2);outline:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--y);cursor:pointer;border:2px solid #041f40}
+
+/* profile */
+.prof-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.prof-item{background:var(--g2);border-radius:9px;padding:10px;border:1px solid var(--bdr)}
+.prof-l{font-size:11px;font-weight:700;color:var(--bl);margin-bottom:5px}
+.stars{display:flex;gap:3px}
+.star{font-size:18px;cursor:pointer;color:#ddd;transition:transform .1s;line-height:1}
+.star.on{color:var(--y)}.star:hover{transform:scale(1.2)}
+.prof-n{font-size:9px;color:#aaa;margin-top:3px;font-style:italic}
+.prof-tip{background:#f0f4ff;border-radius:7px;padding:8px 10px;margin-top:6px;font-size:11px;color:var(--bl);line-height:1.5;border-left:3px solid var(--bl)}
+
+/* msg */
+.msg-ta{width:100%;min-height:180px;border-radius:8px;border:1.5px solid var(--bdr);padding:10px;font-size:12px;line-height:1.6;color:var(--dk);resize:vertical;font-family:inherit;background:#fff}
+.msg-ta:focus{outline:none;border-color:var(--bl)}
+.msg-acts{display:flex;gap:7px;margin-top:10px;flex-wrap:wrap}
+.msg-btn{border:none;border-radius:7px;padding:8px 14px;font-size:11px;font-weight:800;cursor:pointer;transition:opacity .15s}
+.msg-btn:hover{opacity:.85}
+.mb-bl{background:var(--bl);color:var(--y)}.mb-wa{background:#25D366;color:#fff}.mb-em{background:var(--am);color:#fff}.mb-rg{background:var(--y);color:var(--bl)}
+.mw-sel{display:flex;gap:5px;margin-bottom:8px;flex-wrap:wrap}
+.mw-b{background:#fff;border:1.5px solid var(--bdr);border-radius:5px;padding:3px 8px;font-size:10px;font-weight:700;cursor:pointer;color:#888;transition:all .15s}
+.mw-b.active{background:var(--bl);border-color:var(--bl);color:var(--y)}
+
+/* cultura */
+.cult-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.cult-item{background:var(--g2);border-radius:10px;padding:12px 14px;border:1px solid var(--bdr)}
+.cult-pilar{font-size:12px;font-weight:800;color:var(--bl);margin-bottom:8px;line-height:1.4}
+.cult-opts{display:flex;gap:6px;flex-wrap:wrap}
+.cult-opt{border:2px solid var(--bdr);border-radius:20px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;color:#888;background:#fff;transition:all .15s}
+.cult-opt:hover{border-color:var(--bl);color:var(--bl)}
+.cult-opt.sel-na{background:#ffebee;border-color:#b71c1c;color:#b71c1c}
+.cult-opt.sel-al{background:#fff3e0;border-color:#e65100;color:#e65100}
+.cult-opt.sel-ac{background:#e8f5e9;border-color:#1b5e20;color:#1b5e20}
+.cult-summary{background:var(--bl);border-radius:10px;padding:12px 14px;color:#fff;margin-bottom:12px}
+.cult-sum-t{font-size:9px;font-weight:800;color:#7fa8d4;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px}
+.cult-sum-row{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-size:11px}
+.cult-sum-l{color:#aac4e0;flex:0 0 130px;font-size:10px}
+.cult-sum-bar{flex:1;height:5px;background:rgba(255,255,255,.15);border-radius:3px;overflow:hidden}
+.cult-sum-f{height:5px;border-radius:3px;transition:width .4s}
+.cult-sum-v{color:var(--y);font-weight:700;flex:0 0 26px;text-align:right;font-size:10px}
+
+/* ─── ANALYSIS PANEL ─── */
+#analysis-panel{margin:0 24px 20px;background:#fff;border-radius:12px;border:2px solid var(--bdr);overflow:hidden;box-shadow:var(--sh)}
+.ap-msg{background:var(--bl);border-radius:10px;padding:16px 20px;margin-bottom:14px;font-size:13px;color:#cce0f7;line-height:1.8}
+.ap-msg b{color:var(--y)}
+.ap-section{margin-bottom:18px}
+.ap-section h3{font-size:11px;font-weight:800;color:var(--bl);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px;padding-bottom:6px;border-bottom:2px solid var(--y)}
+.kpi-rank-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.kpi-rank-tbl th{background:#f5f5f5;padding:7px 10px;text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--bdr)}
+.kpi-rank-tbl td{padding:7px 10px;border-bottom:1px solid #f5f5f5;vertical-align:middle}
+.rank-badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:9px;font-weight:800}
+.rb-best{background:var(--gnbg);color:var(--gn)}.rb-worst{background:var(--rdbg);color:var(--rd)}
+.vp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.vp-card{background:var(--g2);border-radius:9px;padding:11px 13px;border:1px solid var(--bdr);border-left:3px solid}
+.vp-card h4{font-size:12px;font-weight:800;color:var(--dk);margin-bottom:2px}
+.vp-cargo{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:#aaa;margin-bottom:7px}
+.vp-offer{font-size:11px;color:#555;line-height:1.5;margin-bottom:5px}
+.vp-tag{display:inline-block;background:#eef4ff;color:var(--bl);padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700;margin:2px 2px 0 0}
+
+/* ─── HUB PAGE ─── */
+.hub-vis{background:var(--bl);border-radius:12px;padding:16px;margin-bottom:14px}
+.hv-title{font-size:10px;font-weight:800;color:var(--y);text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+.hv-targets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.hvt{background:rgba(255,255,255,.06);border:1px solid rgba(255,230,0,.2);border-radius:8px;padding:10px;text-align:center}
+.hvt .hvtl{font-size:8px;font-weight:800;color:#7fa8d4;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.hvt .hvtv{font-size:18px;font-weight:900;color:var(--y)}
+.hvt .hvts{font-size:9px;color:#aac4e0;margin-top:1px}
+.hprog-r{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.hprog-l{font-size:11px;color:#aac4e0;flex:0 0 100px}
+.hprog-b{flex:1;height:7px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden}
+.hprog-f{height:7px;border-radius:4px;transition:width .5s}
+.hprog-p{font-size:11px;font-weight:800;color:var(--y);flex:0 0 40px;text-align:right}
+.hprog-m{font-size:10px;color:#7fa8d4;flex:0 0 120px;text-align:right}
+.cal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.cal-wk{border-radius:8px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.cal-wk.cw{border-color:var(--y);box-shadow:0 0 0 2px rgba(255,230,0,.25)}
+.cal-h{background:rgba(255,255,255,.08);padding:6px 10px;font-size:10px;font-weight:800;color:var(--y);display:flex;justify-content:space-between}
+.cal-h.cw{background:var(--y);color:var(--bl)}
+.cal-b{padding:8px 10px}
+.cal-f{font-size:11px;color:#ddd;font-weight:600;margin-bottom:2px}
+.cal-d{font-size:10px;color:#7fa8d4;line-height:1.4;margin-bottom:4px}
+.cal-tag{display:inline-block;background:rgba(255,230,0,.15);color:var(--y);font-size:8px;font-weight:700;padding:1px 6px;border-radius:3px}
+.cal-tag.cw{background:var(--y);color:var(--bl)}
+.quadro{background:#fff;border-radius:12px;overflow:hidden;box-shadow:var(--sh);border:2px solid var(--bdr)}
+.quadro-h{background:var(--bl);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.quadro-h h3{font-size:13px;font-weight:800;color:var(--y)}
+.quadro-h .qm{font-size:11px;color:#7fa8d4}
+.q-tbl{width:100%;border-collapse:collapse;font-size:11px;min-width:580px}
+.q-tbl th{background:#f5f5f5;padding:6px 9px;text-align:left;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--bdr)}
+.q-tbl td{padding:6px 9px;border-bottom:1px solid #f4f4f4;vertical-align:middle}
+.q-dot{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--bdr);display:inline-flex;align-items:center;justify-content:center;font-size:9px;cursor:pointer;transition:all .15s}
+.q-dot.done{background:var(--gnm);border-color:var(--gnm);color:#fff}
+.q-dot:hover{border-color:var(--bl);transform:scale(1.1)}
+
+/* carteira page */
+.cart-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.cf-btn{background:#fff;border:1.5px solid var(--bdr);border-radius:6px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;color:#888;transition:all .15s}
+.cf-btn.active{background:var(--bl);border-color:var(--bl);color:var(--y)}
+.cart-tbl{width:100%;border-collapse:collapse;font-size:11px;min-width:700px}
+.cart-tbl th{background:#f5f5f5;padding:8px 10px;text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--bdr);white-space:nowrap;cursor:pointer}
+.cart-tbl th:hover{background:#e8f0ff;color:var(--bl)}
+.cart-tbl td{padding:7px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+.cart-tbl tr:hover td{background:#f9fbff}
+.tpv-pill{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:800}
+.tpv-0{background:#f5f5f5;color:#aaa}
+.tpv-1{background:#ffebee;color:#b71c1c}
+.tpv-2{background:#fff3e0;color:#e65100}
+.tpv-3{background:#e8f5e9;color:#1b5e20}
+.tpv-4{background:#e3f0ff;color:#1565c0}
+.tpv-5{background:#ede7f6;color:#4a148c}
+
+/* history */
+.hist-spark{display:flex;align-items:flex-end;gap:4px;height:80px;padding:8px;background:#fafafa;border-radius:8px;border:1px solid var(--bdr);margin-bottom:14px;overflow-x:auto}
+.hist-bar-w{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;min-width:42px}
+.hist-bar{border-radius:2px 2px 0 0;width:100%;transition:height .4s}
+.hist-date{font-size:8px;color:#aaa;text-align:center;white-space:nowrap}
+.hist-val{font-size:9px;font-weight:700}
+.hist-table{width:100%;border-collapse:collapse;font-size:11px;min-width:500px}
+.hist-table th{background:#f5f5f5;padding:6px 10px;text-align:left;font-size:8px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;border-bottom:2px solid var(--bdr)}
+.hist-table td{padding:6px 10px;border-bottom:1px solid #f0f0f0;text-align:center}
+.hist-table td:first-child{text-align:left;font-weight:700}
+
+/* eh strip */
+.eh{background:var(--g2);border-radius:7px;padding:8px 10px;border:1px solid var(--bdr);margin-bottom:12px}
+.eh-t{font-size:9px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:.8px;margin-bottom:5px;display:flex;justify-content:space-between}
+.eh-track{display:flex;align-items:flex-end;gap:4px;height:34px;overflow-x:auto}
+.eh-bw{display:flex;flex-direction:column;align-items:center;gap:2px;flex-shrink:0;min-width:24px}
+.eh-b{border-radius:2px 2px 0 0;width:20px}
+.eh-date{font-size:7px;color:#bbb;white-space:nowrap}
+.eh-val{font-size:9px;font-weight:700}
+
+/* toast */
+#toast{position:fixed;bottom:20px;right:20px;z-index:500;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:700;max-width:340px;box-shadow:0 4px 20px rgba(0,0,0,.2);transition:opacity .4s;pointer-events:none;opacity:0}
+footer{background:#041f40;color:#4a7aa8;padding:12px 24px;font-size:10px;text-align:center;border-top:3px solid var(--y);margin-top:16px}
+footer span{color:var(--y);font-weight:700}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#f0f0f0}::-webkit-scrollbar-thumb{background:#c0d0e0;border-radius:3px}
+
+/* ─── CART SUB-TABS ─── */
+.cart-stab{background:transparent;border:none;color:#7fa8d4;padding:10px 18px;font-size:12px;font-weight:700;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:all .15s}
+.cart-stab.active{color:var(--y);border-bottom-color:var(--y)}
+.cart-stab:hover:not(.active){color:#c8ddf5}
+/* ─── DIRECIONAMENTOS ─── */
+.dir-card{background:#fff;border-radius:12px;border:2px solid var(--bdr);margin-bottom:10px;overflow:hidden;box-shadow:var(--sh);transition:all .2s}
+.dir-card:hover{box-shadow:var(--sh2)}
+.dir-card.dc-critico{border-left:5px solid var(--rd)}
+.dir-card.dc-atencao{border-left:5px solid var(--am)}
+.dir-card.dc-info{border-left:5px solid var(--blu)}
+.dir-card.dc-done{opacity:.55;border-left-color:#aaa}
+.dir-head{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer}
+.dir-prio{font-size:11px;font-weight:800;padding:3px 9px;border-radius:12px;flex-shrink:0;white-space:nowrap}
+.dp-critico{background:var(--rdbg);color:var(--rd)}
+.dp-atencao{background:var(--ambg);color:var(--am)}
+.dp-info{background:var(--blul);color:var(--blu)}
+.dp-done{background:#f0f0f0;color:#aaa}
+.dir-seller{flex:1;min-width:0}
+.dir-seller-name{font-size:13px;font-weight:800;color:var(--dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dir-seller-exec{font-size:10px;color:#888;font-weight:600}
+.dir-tpv{font-size:12px;font-weight:800;color:var(--gn);flex-shrink:0}
+.dir-atd{display:flex;gap:6px;flex-shrink:0}
+.atd-btn{border:none;border-radius:8px;padding:6px 11px;font-size:10px;font-weight:800;cursor:pointer;transition:all .15s;white-space:nowrap}
+.atd-sim{background:var(--gnbg);color:var(--gn)}.atd-sim:hover,.atd-sim.sel{background:var(--gnm);color:#fff}
+.atd-nao{background:var(--rdbg);color:var(--rd)}.atd-nao:hover,.atd-nao.sel{background:var(--rd);color:#fff}
+.dir-body{padding:0 14px 12px;display:none}
+.dir-body.open{display:block}
+.dir-motivos{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.dir-motivo{display:flex;align-items:flex-start;gap:8px;padding:7px 10px;border-radius:7px;font-size:11px;line-height:1.5}
+.dm-critico{background:var(--rdbg);color:var(--rd)}
+.dm-atencao{background:var(--ambg);color:var(--am)}
+.dm-info{background:var(--blul);color:var(--blu)}
+.dm-ico{font-size:14px;flex-shrink:0}
+.dm-txt{flex:1}
+.dm-txt b{font-weight:800}
+.dir-msg-box{background:var(--bl);border-radius:9px;padding:12px 14px;margin-bottom:8px}
+.dir-msg-lbl{font-size:9px;font-weight:800;color:#7fa8d4;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.dir-msg-txt{font-size:12px;color:#cce0f7;line-height:1.7;white-space:pre-wrap}
+.dir-msg-acts{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.dir-flags{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.dir-flag{font-size:9px;padding:2px 6px;border-radius:4px;font-weight:800}
+.df-ok{background:var(--gnbg);color:var(--gn)}
+.df-warn{background:var(--rdbg);color:var(--rd)}
+.df-neutral{background:#f0f0f0;color:#888}
+/* hub strip */
+.dir-hub-card{background:#fff;border-radius:10px;border:2px solid var(--bdr);padding:12px 14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;transition:all .2s}
+.dir-hub-card:hover{border-color:var(--bl);box-shadow:var(--sh)}
+.dhc-name{font-size:13px;font-weight:800;color:var(--dk);flex:1}
+.dhc-badges{display:flex;gap:6px}
+.dhc-badge{padding:3px 10px;border-radius:10px;font-size:11px;font-weight:800}
+.dhb-critico{background:var(--rdbg);color:var(--rd)}
+.dhb-atencao{background:var(--ambg);color:var(--am)}
+.dhb-ok{background:var(--gnbg);color:var(--gn)}
+/* exec sem conquista banner */
+.no-conq-banner{background:linear-gradient(135deg,#7f0000,#b71c1c);border-radius:9px;padding:10px 14px;display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}
+.ncb-ico{font-size:22px}
+.ncb-txt{font-size:12px;font-weight:700;line-height:1.5}
+/* hub cart grid */
+.hub-cart-exec{background:#fff;border-radius:12px;border:2px solid var(--bdr);margin-bottom:14px;overflow:hidden;box-shadow:var(--sh)}
+.hce-head{background:var(--bl);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;cursor:pointer}
+.hce-head h3{font-size:13px;font-weight:800;color:var(--y)}
+.hce-meta{font-size:11px;color:#7fa8d4}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="hdr-l">
+    <div class="hdr-logo-wrap">🤖</div>
+    <div class="hdr-text">
+      <div class="sub">Mercado Pago · FDVP · HUB SP08 · SAMPA I</div>
+      <h1>JARVIS SP08</h1>
+      <div class="tag">Dashboard MÁXIMO Unificado — Junho 2026 · SP08</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <div class="upd-box">
+      <div id="upd-lbl">Última Atualização</div>
+      <div id="upd">Sem dados</div>
+    </div>
+    <div class="upload-zone-mini">
+      <label class="ulb">
+        <span class="badge pending" id="badge-ger">G</span>
+        Gerencial
+        <input type="file" accept=".csv" onchange="onFileGer(event)">
+      </label>
+      <label class="ulb">
+        <span class="badge pending" id="badge-cart">C</span>
+        Carteira
+        <input type="file" accept=".csv" onchange="onFileCart(event)">
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div id="main-nav">
+  <button class="nav-tab active" onclick="goPage('p-team',this)">👥 Time</button>
+  <button class="nav-tab" onclick="goPage('p-carteira',this)">🗂️ Carteira</button>
+  <button class="nav-tab" onclick="goPage('p-hub',this)">📊 HUB</button>
+  <button class="nav-tab" onclick="goPage('p-history',this)">📈 Histórico</button>
+</div>
+
+<!-- PAGE: TEAM -->
+<div id="p-team" class="page active">
+  <div style="padding:14px 24px 10px">
+    <div id="upload-split" class="upload-split">
+      <div class="upload-card" id="uc-ger">
+        <input type="file" accept=".csv" onchange="onFileGer(event)">
+        <div class="uc-ico">📋</div>
+        <div class="uc-title">CSV Gerencial (HUB)</div>
+        <div class="uc-sub">DIÁRIO_DE_BORDO...HUB_Tabela...</div>
+        <div class="uc-status" id="uc-ger-status">✓ Carregado</div>
+      </div>
+      <div class="upload-card" id="uc-cart">
+        <input type="file" accept=".csv" onchange="onFileCart(event)">
+        <div class="uc-ico">🗂️</div>
+        <div class="uc-title">CSV Carteira (Tabela Dinâmica)</div>
+        <div class="uc-sub">DIÁRIO_DE_BORDO...Tabela_dinâmica...</div>
+        <div class="uc-status" id="uc-cart-status">✓ Carregado</div>
+      </div>
+    </div>
+  </div>
+  <div id="sumrow" style="padding:0 24px 14px;display:none"></div>
+  <div id="exec-grid"></div>
+  <div id="analysis-panel" style="display:none">
+    <div style="padding:18px" id="ap-body"></div>
+  </div>
+</div>
+
+<!-- PAGE: CARTEIRA -->
+<div id="p-carteira" class="page">
+  <!-- Sub-tabs -->
+  <div style="background:#041f40;padding:0 24px;border-bottom:2px solid var(--y);display:flex;gap:0;overflow-x:auto">
+    <button class="cart-stab active" onclick="setCartView('dir',this)">🎯 Direcionamentos do Dia</button>
+    <button class="cart-stab" onclick="setCartView('hub',this)">📊 Visão HUB</button>
+    <button class="cart-stab" onclick="setCartView('table',this)">📋 Tabela Completa</button>
+  </div>
+  <!-- View: Direcionamentos -->
+  <div id="cv-dir" class="cart-view">
+    <div class="sec-wrap" style="padding-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div>
+          <div style="font-size:16px;font-weight:900;color:var(--bl)">Direcionamentos do Dia</div>
+          <div style="font-size:11px;color:#888" id="dir-date-lbl"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div id="dir-exec-filter" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+          <select id="dir-prio-filter" onchange="renderDirecionamentos()" style="border:1.5px solid var(--bdr);border-radius:6px;padding:5px 10px;font-size:11px;font-weight:700;color:var(--bl);background:#fff;cursor:pointer">
+            <option value="all">Todas as prioridades</option>
+            <option value="critico">🔴 Crítico</option>
+            <option value="atencao">🟡 Atenção</option>
+            <option value="info">🔵 Info</option>
+          </select>
+          <div id="dir-progress" style="background:var(--bl);color:#fff;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:800"></div>
+        </div>
+      </div>
+      <!-- Hub summary strip -->
+      <div id="dir-hub-strip"></div>
+      <!-- Consolidated message block -->
+      <div id="dir-msg-block"></div>
+      <!-- List -->
+      <div id="dir-list"></div>
+    </div>
+  </div>
+  <!-- View: HUB -->
+  <div id="cv-hub" class="cart-view" style="display:none">
+    <div class="sec-wrap" style="padding-top:14px">
+      <div class="sec-hdr"><h2>Visão HUB — Carteira por Executivo</h2></div>
+      <div id="cart-alerts"></div>
+      <div id="hub-cart-grid"></div>
+    </div>
+  </div>
+  <!-- View: Table -->
+  <div id="cv-table" class="cart-view" style="display:none">
+    <div class="sec-wrap" style="padding-top:14px">
+      <div class="sec-hdr"><h2>Tabela Completa de Sellers</h2></div>
+      <div class="cart-filters" id="cart-filters">
+        <button class="cf-btn active" onclick="filterCart('all',this)">Todos</button>
+      </div>
+      <div style="overflow-x:auto"><table class="cart-tbl" id="cart-tbl"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: HUB -->
+<div id="p-hub" class="page">
+  <div class="sec-wrap">
+    <div class="sec-hdr"><h2>Visão de Junho 2026 — HUB SP08</h2><span id="hub-date" style="font-size:12px;color:#888;font-weight:600"></span></div>
+    <div id="hub-vis-area"></div>
+    <div class="sec-hdr" style="margin-top:14px"><h2>Quadro de Ações</h2></div>
+    <div class="quadro">
+      <div class="quadro-h" onclick="toggleQuadro()"><h3>📋 Acompanhamento do Líder — Semana Atual</h3><span class="qm" id="q-meta">▼ expandir</span></div>
+      <div id="q-body" style="display:none;overflow-x:auto"><table class="q-tbl" id="q-tbl"></table></div>
+    </div>
+  </div>
+</div>
+
+<!-- PAGE: HISTORY -->
+<div id="p-history" class="page">
+  <div class="sec-wrap">
+    <div class="sec-hdr"><h2>Histórico de Evolução</h2><span id="hist-cnt" style="font-size:12px;color:#888;font-weight:600"></span></div>
+    <div id="hist-spark-area"></div>
+    <div style="overflow-x:auto"><table class="hist-table" id="hist-tbl"></table></div>
+  </div>
+</div>
+
+<!-- SLIDE PANEL -->
+<div id="overlay" onclick="closePanel()"></div>
+<div id="panel">
+  <div class="ph">
+    <div class="ph-info"><h2 id="p-nm"></h2><div class="pc" id="p-cg"></div></div>
+    <div class="ph-atg" id="p-atg-box"><div class="pa-n" id="p-atg">—</div><div class="pa-l">ATG Jun/26</div></div>
+    <button class="btn-x" onclick="closePanel()">✕</button>
+  </div>
+  <div class="ptabs">
+    <button class="ptab active" onclick="setTab('kpis',this)">📊 KPIs</button>
+    <button class="ptab" onclick="setTab('carteira',this)">🗂️ Carteira</button>
+    <button class="ptab" onclick="setTab('plano',this)">📋 Plano</button>
+    <button class="ptab" onclick="setTab('sim',this)">🧮 Simulador</button>
+    <button class="ptab" onclick="setTab('perf',this)">⭐ Perfil</button>
+    <button class="ptab" onclick="setTab('cult',this)">🧭 Cultura</button>
+    <button class="ptab" onclick="setTab('msg',this)">✉️ Mensagem</button>
+  </div>
+  <div class="pbody" id="pbody"></div>
+</div>
+
+<div id="toast"></div>
+<footer><span>JARVIS SP08</span> — MÁXIMO Unificado · Mercado Pago FDVP · HUB SP08 · Team Leader SP08</footer>
+
+<script>
+/* ══════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════ */
+let CSV = null;       // gerencial rows
+let CART = null;      // carteira rows
+let curNome = null;
+let curTab = 'kpis';
+let planW = {};
+let simS = {};
+let qOpen = false;
+let cartFilter = 'all';
+let cartSort = {col:'tpv_m0',dir:-1};
+
+/* ══════════════════════════════════════════════════
+   STATIC DATA
+══════════════════════════════════════════════════ */
+const PLANS = {
+  "ANDRE DE OLIVEIRA FELISBERTO":{"nm":"André Felisberto","cargo":"Exec 1/2","tipo":"e12","diag":"Início difícil — 1 conquista e TPV em 5%. O problema central é MAS zerado: os sellers conquistados não estão faturando R$20k em M1/M2. Precisa mudar o perfil de prospecção e fazer acompanhamento ativo da carteira.","obj":"Elevar TPV para ≥30%, zerar os sellers sem faturamento e chegar a 4+ conquistas qualificadas em junho.","gap_kpi":"MAS (0%) + TPV (5%) + PRI (0%)","semanas":[{"t":"S1 · 02–06/Jun","tema":"Diagnóstico Urgente","acoes":[{"txt":"🚨 1:1 com TL: mapear por que os sellers de M0/M1 não estão faturando — identificar perfil dos adquiridos","urgente":true},{"txt":"Visitar todos os sellers existentes: estão transacionando? Qual o volume real?","urgente":true},{"txt":"Eliminar prospecção em bares, restaurantes e negócios informais — não chegam em R$20k","urgente":false},{"txt":"Novo foco: varejo parcelado, vestuário, construção, eletrônicos — checar CNPJ antes","urgente":false}]},{"t":"S2 · 09–13/Jun","tema":"Reconstrução de Base","acoes":[{"txt":"2 conquistas com faturamento verificado acima de R$30k — sem exceção","urgente":true},{"txt":"Onboarding PIX, OPF e Software PDV em todo seller visitado","urgente":false},{"txt":"Acompanhar faturamento diário dos sellers de M0: estão no ritmo?","urgente":true}]},{"t":"S3 · 16–20/Jun","tema":"Push de TPV","acoes":[{"txt":"Ativar parcelamento nos top 3 sellers da carteira — orientar a incentivar clientes a parcelar","urgente":false},{"txt":"Mercado Crédito para sellers com TPV acima de R$20k","urgente":false},{"txt":"Meta: pelo menos 2 sellers com TPV acumulado acima de R$20k em junho","urgente":true}]},{"t":"S4 · 23–27/Jun","tema":"Sprint Final","acoes":[{"txt":"4 conquistas mínimo acumuladas até dia 26","urgente":true},{"txt":"Sellers sem transação: visita obrigatória antes do fechamento","urgente":true},{"txt":"Fechar junho com MAS >0% — pelo menos 2 sellers aderentes","urgente":false}]}]},
+
+  "ANTONIO PINHEIRO LEITE LIMA":{"nm":"Antônio Lima","cargo":"Exec 1/2","tipo":"e12","diag":"Zero conquistas, MAS zerado e TPV em 1%. Situação crítica. Precisa de acompanhamento intenso — campo com TL, rotina de prospecção definida e metas diárias claras para sair do zero.","obj":"Colocar pelo menos 3 conquistas qualificadas em junho e ter sellers faturando. Sair do zero absoluto.","gap_kpi":"Conquista (0) + MAS (0%) + TPV (1%) + PRI (0%)","semanas":[{"t":"S1 · 02–06/Jun","tema":"Imersão e Ação","acoes":[{"txt":"🚨 Campo 100% com TL na semana — observação com feedback imediato de abordagem","urgente":true},{"txt":"Definir rota diária: mínimo 15 abordagens/dia com CNPJ pesquisado antes","urgente":true},{"txt":"Pitch simplificado com TL: 3 argumentos de valor do Mercado Pago para varejo","urgente":false},{"txt":"Meta da semana: 2 conquistas com faturamento verificado >R$25k","urgente":true}]},{"t":"S2 · 09–13/Jun","tema":"Autonomia Supervisionada","acoes":[{"txt":"TL acompanha 2 dias — demais dias campo autônomo com check-in 08h30 e 18h","urgente":false},{"txt":"3 conquistas acumuladas até o final da semana — foco em varejo parcelado","urgente":true},{"txt":"Onboarding PIX em todas as conquistas — obrigatório no mesmo dia","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Construção de Faturamento","acoes":[{"txt":"Revisitar sellers conquistados: estão transacionando? Volume está crescendo?","urgente":true},{"txt":"Sellers sem transação: visita de reativação com pitch de parcelamento","urgente":true}]},{"t":"S4 · 23–27/Jun","tema":"Fechamento","acoes":[{"txt":"5 conquistas acumuladas mínimo até dia 26","urgente":true},{"txt":"Pelo menos 2 sellers com TPV acima de R$15k em junho — primeiro MAS >0%","urgente":false}]}]},
+
+  "FABIANA CRISTINA PAVAO JUSTI":{"nm":"Fabiana Justi","cargo":"Exec 1/2","tipo":"e12","diag":"Melhor do HUB SP08! MAS em 5%, TPV em 14% e PRI em 2% mostram execução mais completa. O desafio é escalar — a carteira existe, falta intensidade de acompanhamento e mais conquistas qualificadas.","obj":"Liderar o HUB em junho. Fechar com ATG ≥40% e MAS ≥20%.","gap_kpi":"Conquista + TPV (14%) para acelerar","semanas":[{"t":"S1 · 02–06/Jun","tema":"Largada Forte","acoes":[{"txt":"Mapear os 5 maiores sellers da carteira e visitar para intensificar parcelamento","urgente":false},{"txt":"3 conquistas na semana com onboarding de produto no primeiro contato","urgente":false},{"txt":"Compartilhar método no check-in — você é a referência do time SP08!","urgente":false}]},{"t":"S2 · 09–13/Jun","tema":"Crescer MAS","acoes":[{"txt":"Sellers de M1/M2 abaixo de R$20k: visitas de acompanhamento de faturamento","urgente":true},{"txt":"OPF e Software PDV para todo seller com TPV >R$10k ainda sem o produto","urgente":false},{"txt":"Meta: MAS acumulado ≥15% até o final da semana","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Mentoria + Aceleração","acoes":[{"txt":"Apoiar um colega em dificuldade com 1 dia de campo conjunto","urgente":false},{"txt":"Top sellers: ativar Mercado Crédito para engajamento e volume adicional","urgente":false}]},{"t":"S4 · 23–27/Jun","tema":"Fechamento de Liderança","acoes":[{"txt":"Meta pessoal: ATG ≥40% — melhor do HUB SP08 pelo segundo mês","urgente":false},{"txt":"Todos os sellers de M0 com pelo menos 1 transação antes do fechamento","urgente":true}]}]},
+
+  "GABRIEL CAMARA DIAS":{"nm":"Gabriel Dias","cargo":"Exec 1/2","tipo":"e12","diag":"1 conquista e MAS zerado com TPV em 5%. Os sellers conquistados não estão gerando faturamento qualificado. Precisa revisar o perfil dos prospects e fazer acompanhamento ativo da carteira.","obj":"Elevar MAS para >0%, conquistar 4+ sellers qualificados e ter TPV ≥20% em junho.","gap_kpi":"MAS (0%) + TPV (5%) + PRI (0%)","semanas":[{"t":"S1 · 02–06/Jun","tema":"Revisão de Carteira","acoes":[{"txt":"Mapear todos os sellers: quais estão faturando? Qual o volume atual?","urgente":true},{"txt":"Sellers sem faturamento: visita de reativação com pitch de parcelamento ativo","urgente":true},{"txt":"Novo mapa de rota: varejo parcelado, construção, eletrônicos — CNPJ verificado","urgente":false}]},{"t":"S2 · 09–13/Jun","tema":"Qualidade de Conquista","acoes":[{"txt":"2 conquistas com faturamento verificado >R$30k — checar CNPJ antes","urgente":true},{"txt":"OPF e PIX cadastrados em todo novo seller no dia da conquista","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Aderência","acoes":[{"txt":"Sellers de M0: estão no ritmo para R$20k? Intervir nos que estão longe","urgente":true},{"txt":"Parcelamento ativo: orientar sellers a incentivar clientes a parcelar","urgente":false}]},{"t":"S4 · 23–27/Jun","tema":"Sprint","acoes":[{"txt":"4 conquistas mínimo acumuladas — faturamento qualificado obrigatório","urgente":true},{"txt":"Pelo menos 1 seller aderente (>R$20k) em junho — sair do MAS zero","urgente":true}]}]},
+
+  "JENIFFER DOS ANJOS QUEIROZ":{"nm":"Jeniffer Queiroz","cargo":"Exec 1/2","tipo":"e12","diag":"Melhor ATG do time! 17%, MAS 20% e TPV 18% mostram o padrão correto de execução. Mesmo assim, ainda longe da meta — o foco é manter o ritmo e acelerar TPV com parcelamento ativo nos sellers existentes.","obj":"Referência do HUB. Fechar junho com ATG ≥40% e ser a primeira a bater 100%.","gap_kpi":"TPV (18%) — principal alavanca de crescimento","semanas":[{"t":"S1 · 02–06/Jun","tema":"Acelerar TPV","acoes":[{"txt":"Top 5 sellers: visitar e apresentar parcelamento ativo — como incentivar o cliente no PDV","urgente":false},{"txt":"Mercado Crédito para sellers com faturamento >R$30k — aumenta recorrência","urgente":false},{"txt":"2 conquistas com foco em sellers de alto ticket (>R$50k/mês)","urgente":false}]},{"t":"S2 · 09–13/Jun","tema":"Consolidar MAS","acoes":[{"txt":"Sellers de M1/M2 abaixo de R$20k: visitas de acompanhamento urgente","urgente":true},{"txt":"OPF para sellers elegíveis ainda sem — +0,5pt no MAS ponderado","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Mentoria + Referência","acoes":[{"txt":"Compartilhar método no check-in — como você mantém o MAS do time?","urgente":false},{"txt":"Apoiar Fabiana e Kleber: 1 dia de campo conjunto com quem estiver mais próximo","urgente":false}]},{"t":"S4 · 23–27/Jun","tema":"Primeiro 100%","acoes":[{"txt":"Sprint para ser a primeira do SP08 a bater 100% de ATG — histórico!","urgente":false},{"txt":"Sellers de M0 abaixo de R$20k: intervenção final antes do fechamento","urgente":true}]}]},
+
+  "KLEBER IVO DE OLIVEIRA E SILVA":{"nm":"Kleber Silva","cargo":"Exec 1/2","tipo":"e12","diag":"2 conquistas e TPV em 16% — segundo melhor do time. MAS em 5% mostra que a carteira tem potencial. Com foco em acompanhamento de faturamento e OPF, pode virar um patamar diferente em junho.","obj":"Fechar junho com ATG ≥35%, MAS ≥15% e TPV ≥30%.","gap_kpi":"MAS (5%) + TPV (16%) — foco em aderência","semanas":[{"t":"S1 · 02–06/Jun","tema":"Aderência em Foco","acoes":[{"txt":"Auditoria da carteira: quais sellers de M1/M2 ainda não bateram R$20k?","urgente":true},{"txt":"Top 3 sellers em TPV: visitar e apresentar parcelamento ativo","urgente":false},{"txt":"OPF para todos com TPV >R$10k ainda sem o produto","urgente":false}]},{"t":"S2 · 09–13/Jun","tema":"Push de Faturamento","acoes":[{"txt":"2 conquistas com faturamento verificado >R$30k","urgente":false},{"txt":"Software PDV para sellers com TPV >R$10k — gera +0,5pt no MAS","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Consolidação","acoes":[{"txt":"MAS acumulado em ≥15%? Verificar com TL e ajustar rota se necessário","urgente":false}]},{"t":"S4 · 23–27/Jun","tema":"Fechamento","acoes":[{"txt":"ATG ≥35% e 4+ conquistas acumuladas","urgente":false},{"txt":"Sellers de M0 sem faturamento: visita obrigatória antes do fechamento","urgente":true}]}]},
+
+  "LUCAS CARVALHO RIBEIRO":{"nm":"Lucas Ribeiro","cargo":"Exec 1/2","tipo":"e12","diag":"1 conquista, MAS zerado e TPV em 4%. A carteira não está gerando faturamento qualificado. Precisa revisar urgente o perfil de prospecção e fazer acompanhamento intensivo dos sellers existentes.","obj":"Sair do zero de MAS, ter 4+ conquistas qualificadas e TPV ≥15% em junho.","gap_kpi":"MAS (0%) + TPV (4%) + PRI (0%)","semanas":[{"t":"S1 · 02–06/Jun","tema":"Revisão Urgente","acoes":[{"txt":"1:1 com TL: revisar por que os sellers não estão faturando — qual o perfil adquirido?","urgente":true},{"txt":"Visitar todos os sellers: verificar transacionamento e fazer onboarding PIX/OPF","urgente":true},{"txt":"Novo perfil de rota: varejo parcelado com faturamento verificado >R$25k","urgente":false}]},{"t":"S2 · 09–13/Jun","tema":"Reconquista e Qualidade","acoes":[{"txt":"2 conquistas com faturamento verificado — sem atalhos","urgente":true},{"txt":"Onboarding completo no dia: PIX, Point ativo e pelo menos 1 transação","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Faturamento","acoes":[{"txt":"Sellers de M0: acompanhar volume semanalmente — meta de R$15k/mês cada","urgente":true}]},{"t":"S4 · 23–27/Jun","tema":"Sprint","acoes":[{"txt":"4 conquistas acumuladas mínimo com perfil qualificado","urgente":true},{"txt":"Pelo menos 1 seller com R$20k+ em junho — primeiro MAS >0%","urgente":false}]}]},
+
+  "MARCOS AURELIO ALVES FORNABAIO JUNIOR":{"nm":"Marcos Junior","cargo":"Exec 1/2 · Rampa","tipo":"e12","diag":"Em rampa com meta reduzida (6 conquistas). 1 conquista e TPV em 11% — início razoável. O foco é construir com qualidade desde o início: faturamento verificado e onboarding completo em cada seller.","obj":"Bater a meta de rampa com carteira qualificada. Sellers faturando desde M0.","gap_kpi":"MAS (0%) + TPV (11%) — primeiro ciclo completo","semanas":[{"t":"S1 · 02–06/Jun","tema":"Fundação Certa","acoes":[{"txt":"Capacitação com TL: o que é um seller ideal e como o faturamento impacta o MAS","urgente":true},{"txt":"Revisitar sellers conquistados: estão transacionando? Fazer onboarding PIX e OPF","urgente":true},{"txt":"2 conquistas com faturamento verificado >R$25k","urgente":false}]},{"t":"S2 · 09–13/Jun","tema":"Onboarding Completo","acoes":[{"txt":"Padrão obrigatório: toda conquista = PIX + onboarding de produto no mesmo dia","urgente":true},{"txt":"Acompanhar faturamento dos sellers de M0 semanalmente","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Aceleração","acoes":[{"txt":"5 conquistas acumuladas — foco em perfil parcelado","urgente":false},{"txt":"Sellers de M0 no ritmo para R$20k? Intervir nos que estão abaixo","urgente":true}]},{"t":"S4 · 23–27/Jun","tema":"Fechamento de Rampa","acoes":[{"txt":"6 conquistas — bater a meta de rampa com qualidade","urgente":true},{"txt":"Nenhum seller sem pelo menos 1 transação em junho","urgente":true}]}]},
+
+  "RAFAEL ROCHA GARCIA":{"nm":"Rafael Garcia","cargo":"Exec 1/2","tipo":"e12","diag":"Zero conquistas, MAS zerado e TPV em apenas 2%. Situação mais crítica do HUB. Precisa de ação imediata: campo diário, rota definida e metas diárias não negociáveis. O TL precisa estar junto nessa semana.","obj":"Colocar pelo menos 3 conquistas em junho e ter sellers faturando. Sair do fundo.","gap_kpi":"Conquista (0) + MAS (0%) + TPV (2%) + PRI (0%) — tudo crítico","semanas":[{"t":"S1 · 02–06/Jun","tema":"Intervenção Imediata","acoes":[{"txt":"🚨 Campo 100% com TL — sem exceção. Feedback em tempo real de cada abordagem","urgente":true},{"txt":"15 abordagens por dia com CNPJ pesquisado antes — registrar no FAST","urgente":true},{"txt":"Meta da semana: 2 conquistas com faturamento verificado","urgente":true},{"txt":"Check-in às 08h30 e check-out às 18h — diariamente","urgente":true}]},{"t":"S2 · 09–13/Jun","tema":"Primeiras Conquistas","acoes":[{"txt":"TL acompanha 1 dia — demais dias campo autônomo com reporte diário","urgente":false},{"txt":"3 conquistas acumuladas com faturamento >R$20k cada","urgente":true},{"txt":"PIX cadastrado em todas as conquistas — obrigatório","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Primeiros Faturamentos","acoes":[{"txt":"Sellers de M0: verificar transacionamento e fazer onboarding adicional","urgente":true}]},{"t":"S4 · 23–27/Jun","tema":"Saindo do Fundo","acoes":[{"txt":"5 conquistas acumuladas mínimo — não negociável","urgente":true},{"txt":"Pelo menos 1 seller com R$15k+ de TPV em junho","urgente":false}]}]},
+
+  "SOLANGE FERREIRA LIMA":{"nm":"Solange Lima","cargo":"Exec 1/2","tipo":"e12","diag":"1 conquista com TPV em 7% e MAS zerado. A carteira tem potencial — R$68k de TPV total mostra que os sellers existem. O problema é aderência: os sellers não estão atingindo R$20k/mês de forma consistente.","obj":"Elevar MAS para >0%, 4+ conquistas qualificadas e TPV ≥25% em junho.","gap_kpi":"MAS (0%) + TPV (7%) — aderência é o gargalo","semanas":[{"t":"S1 · 02–06/Jun","tema":"Ativar Carteira","acoes":[{"txt":"Mapear todos os sellers: qual o faturamento atual de cada um?","urgente":true},{"txt":"Sellers com TPV potencial >R$20k: visitar e identificar gargalo de faturamento","urgente":true},{"txt":"OPF e PIX para sellers que ainda não têm — preparar para o MAS","urgente":false}]},{"t":"S2 · 09–13/Jun","tema":"Conquistas Qualificadas","acoes":[{"txt":"2 conquistas com faturamento verificado >R$25k","urgente":true},{"txt":"Onboarding completo: PIX + Software PDV + primeiro transaction no mesmo dia","urgente":false}]},{"t":"S3 · 16–20/Jun","tema":"Acompanhamento","acoes":[{"txt":"Sellers de M0: ritmo para R$20k? Visitar quem está abaixo","urgente":true},{"txt":"Parcelamento ativo: orientar sellers sobre como aumentar o ticket médio","urgente":false}]},{"t":"S4 · 23–27/Jun","tema":"Fechamento","acoes":[{"txt":"4 conquistas acumuladas e pelo menos 2 sellers aderentes em junho","urgente":true}]}]}
+};
+
+const PROFILE_CATS=[{k:"comunicacao",lbl:"Comunicação",ico:"💬"},{k:"equipe",lbl:"Trabalho em Equipe",ico:"🤝"},{k:"engajamento",lbl:"Engajamento",ico:"🔥"},{k:"emocional",lbl:"Inteligência Emocional",ico:"🧠"},{k:"organizacao",lbl:"Organização",ico:"📋"},{k:"negociacao",lbl:"Negociação e Persuasão",ico:"🎯"}];
+const CULTURA_PILARES=[{k:"valor",lbl:"Criamos valor para os usuários"},{k:"risco",lbl:"Empreendemos assumindo riscos"},{k:"execucao",lbl:"Executamos com excelência"},{k:"beta",lbl:"Estamos em beta contínuo"},{k:"equipe",lbl:"Competimos em equipe para ganhar"},{k:"maximo",lbl:"Damos o máximo e nos divertimos"}];
+const CULT_OPTS=[{k:"na",lbl:"Necessita alinhamento",cls:"sel-na",score:1},{k:"al",lbl:"Alinhado",cls:"sel-al",score:2},{k:"ac",lbl:"Acima das expectativas",cls:"sel-ac",score:3}];
+
+const PROF_TIPS={comunicacao:{na:"Pratique comunicação objetiva: antes de cada visita, defina 1 mensagem principal.",al:"Você já se comunica bem. Evolua para comunicação de impacto: adapte o pitch ao perfil de cada seller.",ac:"Referência em comunicação. Use esse talento para mentorear o time."},equipe:{na:"Inicie pequeno: ofereça ajuda pontual a um colega esta semana.",al:"Você colabora bem. Dê o próximo passo: assuma um papel ativo no alinhamento do time.",ac:"Seu espírito de equipe é referência. Formalize isso: conduza ao menos 1 mentoria mensal."},engajamento:{na:"Reconecte-se com seu propósito: o que te motivou a entrar nessa área?",al:"Engajamento sólido. Para subir de nível: busque entender como seu resultado impacta o time.",ac:"Energia contagiante — use isso conscientemente. Seja o termômetro positivo nos dias difíceis."},emocional:{na:"Em momentos de pressão, use a técnica dos 3 passos: pare, respire, pergunte 'qual é o próximo passo concreto?'.",al:"Boa estabilidade emocional. Para avançar: desenvolva resiliência proativa.",ac:"Inteligência emocional elevada. Use isso para ajudar colegas em situações de pressão."},organizacao:{na:"Comece com uma rotina simples: na segunda de manhã, liste as 3 prioridades da semana.",al:"Boa organização. Evolua para planejamento com antecedência.",ac:"Organização exemplar. Compartilhe seu método de planejamento de rota com o time."},negociacao:{na:"Foque no fundamento: entenda o negócio do seller antes de propor qualquer coisa.",al:"Você negocia bem. Para avançar: trabalhe o 'não' — explore o motivo com curiosidade.",ac:"Persuasão de alto nível. Documente seus melhores argumentos e casos de sucesso."}};
+const CULT_TIPS={valor:{na:"Foque em entender o impacto do seu trabalho no seller.",al:"Você já cria valor. Evolua para criar valor percebido.",ac:"Referência em criação de valor. Compartilhe casos de sucesso com o time."},risco:{na:"Empreender com risco não é imprudente — é ter coragem de tentar abordagens novas.",al:"Você assume riscos de forma consistente. Para evoluir: proponha ao TL uma iniciativa nova.",ac:"Mentalidade empreendedora forte. Inspire o time a testar novas abordagens."},execucao:{na:"Excelência começa na preparação: antes de cada visita, pesquise o CNPJ do seller.",al:"Boa execução. Para chegar à excelência: revise seus números toda semana com olhar crítico.",ac:"Execução de alto nível — isso gera confiança no cliente e no time."},beta:{na:"Beta contínuo significa aprender rápido. Escolha 1 coisa que não está funcionando e teste uma mudança.",al:"Você já itera bem. Avance para um ciclo mais rápido: após cada visita, registre 1 aprendizado.",ac:"Mentalidade de melhoria contínua consolidada. Proponha ao TL um momento de troca de aprendizados."},equipe:{na:"Competir em equipe começa com pequenas ações: celebre a conquista de um colega hoje.",al:"Espírito de equipe presente. Para fortalecer: identifique 1 colega com dificuldade e ofereça ajuda.",ac:"Competidor de equipe exemplar. Formalize seu papel de referência."},maximo:{na:"Dar o máximo começa por se reconectar com o que você gosta no trabalho.",al:"Você dá boas contribuições e mantém equilíbrio. Para ir além: desafie-se com uma meta pessoal difícil.",ac:"Energia e dedicação acima das expectativas. Continue celebrando as conquistas do time."}};
+
+/* ══════════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════════ */
+function v(x){if(x===null||x===undefined)return null;const s=String(x).replace(/[\r\n]/g,'').trim();if(s===''||s==='-'||s==='--')return null;const n=parseFloat(s.replace(',','.'));return isNaN(n)?null:n;}
+function p(x){const n=v(x);return n===null?'—':n+'%';}
+function fK(x){const n=v(x);if(n===null)return'—';if(n>=1e6)return'R$'+(n/1e6).toFixed(1)+'M';if(n>=1000)return'R$'+(n/1000).toFixed(0)+'k';return'R$'+Math.round(n);}
+function esc(s){return s.replace(/[^a-zA-Z0-9]/g,'_');}
+function bc(x){if(x===null)return'#ccc';if(x>=100)return'#43a047';if(x>=70)return'#fb8c00';return'#e53935';}
+function stOf(a){if(a===null)return'rampa';if(a>=100)return'meta';if(a>=90)return'verde';if(a>=70)return'atencao';return'critico';}
+function stDot(s){return{meta:'#1b5e20',verde:'#43a047',atencao:'#fb8c00',critico:'#e53935',rampa:'#607d8b'}[s]||'#aaa';}
+function pesos(tipo){return tipo==='e3'?{c:0,m:20,t:45,p:35}:{c:10,m:30,t:35,p:25};}
+function toast(msg,ok){const el=document.getElementById('toast');el.textContent=msg;el.style.background=ok?'#1b5e20':'#b71c1c';el.style.color='#fff';el.style.opacity='1';clearTimeout(el._t);el._t=setTimeout(()=>{el.style.opacity='0';},4500);}
+function todayStr(){return new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});}
+
+function elapsed(){
+  const today=new Date();const bd=[];const d=new Date(today.getFullYear(),5,1);
+  while(d.getMonth()===5){const dw=d.getDay();if(dw>0&&dw<6){bd.push(new Date(d));}d.setDate(d.getDate()+1);}
+  const tot=bd.length;const e=bd.filter(x=>x<=today).length;
+  return{e,r:Math.max(0,tot-e),tot,pct:Math.round(e/tot*100)};
+}
+function curWeek(){
+  const d=new Date();const m=d.getMonth()+1,day=d.getDate();
+  if(m!==6)return 1;if(day>=23)return 4;if(day>=16)return 3;if(day>=9)return 2;return 1;
+}
+
+/* ══════════════════════════════════════════════════
+   CSV PARSERS
+══════════════════════════════════════════════════ */
+function parseGerencial(raw){
+  if(raw.charCodeAt(0)===0xFEFF)raw=raw.slice(1);
+  raw=raw.replace(/\r\n/g,'\n').replace(/\r/g,'\n').trim();
+  const lines=raw.split('\n').filter(l=>l.trim());
+  if(!lines.length)return[];
+  const sep=lines[0].split(';').length>lines[0].split(',').length?';':',';
+  const hdrs=lines[0].split(sep).map(h=>h.replace(/[\r\n"']/g,'').trim());
+  return lines.slice(1).map(line=>{
+    const vals=line.split(sep);const o={};
+    hdrs.forEach((h,i)=>{o[h]=(vals[i]||'').replace(/[\r\n"']/g,'').trim();});
+    return o;
+  }).filter(r=>r.NOME&&r.NOME.length>0);
+}
+
+function parseCarteira(raw){
+  if(raw.charCodeAt(0)===0xFEFF)raw=raw.slice(1);
+  raw=raw.replace(/\r\n/g,'\n').replace(/\r/g,'\n').trim();
+  const lines=raw.split('\n').filter(l=>l.trim());
+  if(!lines.length)return[];
+  const sep=lines[0].split(';').length>lines[0].split(',').length?';':',';
+  const hdrs=lines[0].split(sep).map(h=>h.replace(/[\r\n"']/g,'').trim());
+  return lines.slice(1).map(line=>{
+    const vals=line.split(sep);const o={};
+    hdrs.forEach((h,i)=>{o[h]=(vals[i]||'').replace(/[\r\n"']/g,'').trim();});
+    return o;
+  }).filter(r=>r.EXECUTIVO&&r.EXECUTIVO.length>0&&r.NOME&&r.NOME.length>0);
+}
+
+/* ══════════════════════════════════════════════════
+   FILE HANDLERS
+══════════════════════════════════════════════════ */
+function onFileGer(e){
+  const file=e.target.files&&e.target.files[0];
+  if(!file){toast('Selecione o CSV Gerencial',false);return;}
+  try{e.target.value='';}catch(ex){}
+  toast('Carregando '+file.name+'...',true);
+  const reader=new FileReader();
+  reader.onerror=()=>toast('Erro ao ler arquivo',false);
+  reader.onload=ev=>{
+    try{
+      const rows=parseGerencial(ev.target.result);
+      if(!rows.length){toast('CSV Gerencial sem dados reconhecidos.',false);return;}
+      CSV=rows;
+      saveHist(rows);
+      try{localStorage.setItem('j_csv_ger_sp08',ev.target.result);}catch(ex){}
+      const now=new Date();
+      document.getElementById('upd').textContent=now.toLocaleDateString('pt-BR')+' '+now.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+      document.getElementById('badge-ger').textContent='✓';
+      document.getElementById('badge-ger').classList.add('loaded');
+      const uc=document.getElementById('uc-ger');
+      uc.classList.add('loaded');
+      document.getElementById('uc-ger-status').style.display='block';
+      renderSummary();renderGrid();
+      document.getElementById('analysis-panel').style.display='block';
+      renderAnalysis();
+      toast('✅ Gerencial: '+rows.length+' executivos carregados!',true);
+    }catch(err){toast('Erro: '+err.message,false);console.error(err);}
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+function onFileCart(e){
+  const file=e.target.files&&e.target.files[0];
+  if(!file){toast('Selecione o CSV Carteira',false);return;}
+  try{e.target.value='';}catch(ex){}
+  toast('Carregando '+file.name+'...',true);
+  const reader=new FileReader();
+  reader.onerror=()=>toast('Erro ao ler arquivo',false);
+  reader.onload=ev=>{
+    try{
+      const rows=parseCarteira(ev.target.result);
+      if(!rows.length){toast('CSV Carteira sem dados reconhecidos.',false);return;}
+      CART=rows;
+      try{localStorage.setItem('j_csv_cart_sp08',ev.target.result);}catch(ex){}
+      document.getElementById('badge-cart').textContent='✓';
+      document.getElementById('badge-cart').classList.add('loaded');
+      const uc=document.getElementById('uc-cart');
+      uc.classList.add('loaded');
+      document.getElementById('uc-cart-status').style.display='block';
+      // Re-render grid with carteira info
+      if(CSV){renderGrid();}
+      renderCarteiraPage();
+      toast('✅ Carteira: '+rows.length+' linhas carregadas!',true);
+    }catch(err){toast('Erro: '+err.message,false);console.error(err);}
+  };
+  reader.readAsText(file,'UTF-8');
+}
+
+/* ══════════════════════════════════════════════════
+   CARTEIRA — PROCESSAMENTO
+══════════════════════════════════════════════════ */
+function getCarteiradoExec(nome){
+  if(!CART)return{sellers:[],alertas:[]};
+  // Aggregate by seller + exec, get latest TPV per mes
+  const bySeller={};
+  CART.filter(r=>r.EXECUTIVO===nome).forEach(r=>{
+    const key=r.CLIENTE||r.NOME;
+    if(!bySeller[key]){
+      bySeller[key]={
+        nome:key,cust:r.CUST,dtAq:r['DT AQUISICAO'],
+        point:r.POINT,pix:r.PIX,opf:r.OPF,swe:r.SWE,
+        tpv_por_mes:{},ultTrans:r['ULT TRANSACAO'],aprovado:r.OP_APROVACAO
+      };
+    }
+    const mes=r.tim_month||r.Mes;
+    const tpv=v(r.tpv)||0;
+    if(!bySeller[key].tpv_por_mes[mes])bySeller[key].tpv_por_mes[mes]=0;
+    bySeller[key].tpv_por_mes[mes]+=tpv;
+  });
+  // Get M0 = 202605, M1 = 202604, M2 = 202603
+  const M0='202606',M1='202605',M2='202604';
+  const sellers=Object.values(bySeller).map(s=>{
+    const tpv_m0=s.tpv_por_mes[M0]||0;
+    const tpv_m1=s.tpv_por_mes[M1]||0;
+    const tpv_m2=s.tpv_por_mes[M2]||0;
+    const tier=tpv_m0>=100000?5:tpv_m0>=75000?4:tpv_m0>=30000?3:tpv_m0>=20000?2:tpv_m0>0?1:0;
+    const adh_m1=tpv_m1>=20000;const adh_m2=tpv_m2>=20000;
+    const alertas=[];
+    if(tpv_m0===0)alertas.push({tipo:'crit',msg:'Sem transação em M0 (jun/26)'});
+    else if(tpv_m0<20000)alertas.push({tipo:'warn',msg:'TPV M0 abaixo de R$20k — não pontua no MAS'});
+    if(tpv_m1>0&&!adh_m1)alertas.push({tipo:'warn',msg:'M1 (mai/26) abaixo de R$20k'});
+    if(tpv_m2>0&&!adh_m2)alertas.push({tipo:'warn',msg:'M2 (abr/26) abaixo de R$20k'});
+    if(s.opf==='0'||s.opf==='-'||!s.opf)alertas.push({tipo:'info',msg:'Sem OPF — potencial +0.5pt MAS'});
+    if(s.swe==='0'||s.swe==='-'||!s.swe)alertas.push({tipo:'info',msg:'Sem Software PDV — potencial +0.5pt MAS'});
+    return{...s,tpv_m0,tpv_m1,tpv_m2,tier,adh_m1,adh_m2,alertas};
+  });
+  // Global alertas
+  const semTrans=sellers.filter(s=>s.tpv_m0===0);
+  const abaixo20=sellers.filter(s=>s.tpv_m0>0&&s.tpv_m0<20000);
+  const alertasGeral=[];
+  if(semTrans.length>0)alertasGeral.push({tipo:'crit',msg:`${semTrans.length} seller${semTrans.length>1?'s':''} sem transação em mai/26: ${semTrans.slice(0,3).map(s=>s.nome).join(', ')}${semTrans.length>3?'...':''}`});
+  if(abaixo20.length>0)alertasGeral.push({tipo:'warn',msg:`${abaixo20.length} seller${abaixo20.length>1?'s':''} com TPV M0 < R$20k (não pontua no MAS)`});
+  return{sellers:sellers.sort((a,b)=>b.tpv_m0-a.tpv_m0),alertas:alertasGeral};
+}
+
+function getAllCarteira(){
+  if(!CART)return{sellers:[],alertas:[]};
+  const bySeller={};
+  CART.forEach(r=>{
+    const key=r.EXECUTIVO+'||'+(r.CLIENTE||r.NOME);
+    if(!bySeller[key]){
+      bySeller[key]={
+        exec:r.EXECUTIVO,nome:r.CLIENTE||r.NOME,cust:r.CUST,
+        point:r.POINT,pix:r.PIX,opf:r.OPF,swe:r.SWE,
+        tpv_por_mes:{},ultTrans:r['ULT TRANSACAO'],dtAq:r['DT AQUISICAO']
+      };
+    }
+    const mes=r.tim_month||r.Mes;
+    const tpv=v(r.tpv)||0;
+    if(!bySeller[key].tpv_por_mes[mes])bySeller[key].tpv_por_mes[mes]=0;
+    bySeller[key].tpv_por_mes[mes]+=tpv;
+  });
+  const M0='202606',M1='202605',M2='202604';
+  const sellers=Object.values(bySeller).map(s=>{
+    const tpv_m0=s.tpv_por_mes[M0]||0;
+    const tpv_m1=s.tpv_por_mes[M1]||0;
+    const tpv_m2=s.tpv_por_mes[M2]||0;
+    const tier=tpv_m0>=100000?5:tpv_m0>=75000?4:tpv_m0>=30000?3:tpv_m0>=20000?2:tpv_m0>0?1:0;
+    const adh_m1=tpv_m1>=20000;const adh_m2=tpv_m2>=20000;
+    const alertas=[];
+    if(tpv_m0===0)alertas.push({tipo:'crit',msg:'Sem transação M0'});
+    else if(tpv_m0<20000)alertas.push({tipo:'warn',msg:'TPV<20k'});
+    if(s.opf==='0'||!s.opf||s.opf==='-')alertas.push({tipo:'info',msg:'Sem OPF'});
+    if(s.swe==='0'||!s.swe||s.swe==='-')alertas.push({tipo:'info',msg:'Sem SWE'});
+    return{...s,tpv_m0,tpv_m1,tpv_m2,tier,adh_m1,adh_m2,alertas};
+  });
+  const semTrans=sellers.filter(s=>s.tpv_m0===0).length;
+  const abaixo20=sellers.filter(s=>s.tpv_m0>0&&s.tpv_m0<20000).length;
+  const alertasGeral=[];
+  if(semTrans>0)alertasGeral.push({tipo:'crit',msg:`⚠️ ${semTrans} sellers SEM transação em mai/26 — risco de PRI zerada`});
+  if(abaixo20>0)alertasGeral.push({tipo:'warn',msg:`📊 ${abaixo20} sellers com TPV M0 < R$20k — não pontuam no MAS`});
+  return{sellers:sellers.sort((a,b)=>b.tpv_m0-a.tpv_m0),alertas:alertasGeral};
+}
+
+/* ══════════════════════════════════════════════════
+   NAVIGATION
+══════════════════════════════════════════════════ */
+function goPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  if(id==='p-hub')renderHub();
+  if(id==='p-history')renderHistoryPage();
+  if(id==='p-carteira'){renderDirecionamentos();}
+}
+
+/* ══════════════════════════════════════════════════
+   SUMMARY
+══════════════════════════════════════════════════ */
+function renderSummary(){
+  if(!CSV)return;
+  const {e,r,tot,pct:elPct}=elapsed();
+  const acima=CSV.filter(row=>v(row.ATG_PERFORMANCE)>=100).length;
+  const atgs=CSV.map(row=>v(row.ATG_PERFORMANCE)).filter(x=>x!==null);
+  const media=atgs.length?Math.round(atgs.reduce((a,b)=>a+b,0)/atgs.length):0;
+  const gestao=Math.round((acima/CSV.length)*40);
+  const wk=curWeek();
+  const wkLbls=['','02–06/Jun','09–13/Jun','16–20/Jun','23–27/Jun'];
+  document.getElementById('sumrow').style.display='grid';
+  document.getElementById('sumrow').innerHTML=`
+    <div class="sc ${gestao>=40?'green':gestao>=20?'amber':'red'}">
+      <div class="lbl">Pilar Gestão TL</div>
+      <div class="val" style="color:${gestao>=40?'var(--gn)':gestao>=20?'var(--am)':'var(--rd)'}">${gestao}%</div>
+      <div class="sub">${acima}/${CSV.length} execs ≥100% · meta 40%</div>
+    </div>
+    <div class="sc ${acima===CSV.length?'green':acima>=CSV.length*.7?'amber':'red'}">
+      <div class="lbl">Execs ≥ 100%</div>
+      <div class="val">${acima}/${CSV.length}</div>
+      <div class="sub">${acima===CSV.length?'🎯 Time todo na meta!':'Faltam '+(CSV.length-acima)}</div>
+    </div>
+    <div class="sc">
+      <div class="lbl">Média do HUB</div>
+      <div class="val" style="color:${bc(media)}">${media}%</div>
+      <div class="sub">ATG_PERFORMANCE médio</div>
+    </div>
+    <div class="sc blue">
+      <div class="lbl">Dias Restantes</div>
+      <div class="val" style="color:var(--bl)">${r}</div>
+      <div class="sub">${e} decorridos · ${elPct}% do mês</div>
+    </div>
+    <div class="sc ${wk>0?'yellow':''}">
+      <div class="lbl">Semana Atual</div>
+      <div class="val" style="color:var(--bl)">${wk>0?'S'+wk:'—'}</div>
+      <div class="sub">${wkLbls[wk]||''}</div>
+    </div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   EXEC GRID
+══════════════════════════════════════════════════ */
+function renderGrid(){
+  const nomes=Object.keys(PLANS);
+  const order={critico:0,rampa:1,atencao:2,verde:3,meta:4};
+  const sorted=nomes.sort((a,b)=>{
+    const ra=CSV?CSV.find(r=>r.NOME===a):null;
+    const rb=CSV?CSV.find(r=>r.NOME===b):null;
+    return(order[stOf(ra?v(ra.ATG_PERFORMANCE):null)]||0)-(order[stOf(rb?v(rb.ATG_PERFORMANCE):null)]||0);
+  });
+  document.getElementById('exec-grid').innerHTML=sorted.map(nome=>{
+    const pl=PLANS[nome];if(!pl)return'';
+    const row=CSV?CSV.find(r=>r.NOME===nome):null;
+    const atg=row?v(row.ATG_PERFORMANCE):null;
+    const st=stOf(atg);const ps=pesos(pl.tipo);
+    // Carteira mini info
+    let cartH='';
+    if(CART){
+      const {sellers}=getCarteiradoExec(nome);
+      const semTrans=sellers.filter(s=>s.tpv_m0===0).length;
+      const tpvTotal=sellers.reduce((s,x)=>s+x.tpv_m0,0);
+      const tier3plus=sellers.filter(s=>s.tier>=3).length;
+      cartH=`<div class="ec-carteira">
+        <div class="ec-c-row"><span class="ec-c-lbl">TPV M0</span><span class="ec-c-val" style="color:${tpvTotal>=300000?'var(--gn)':tpvTotal>=100000?'var(--am)':'var(--rd)'}">${fK(tpvTotal)}</span></div>
+        <div class="ec-c-row"><span class="ec-c-lbl">Sellers</span><span class="ec-c-val">${sellers.length} · <span style="color:var(--gn)">${tier3plus}✓</span>${semTrans>0?` · <span style="color:var(--rd)">${semTrans}⚠</span>`:''}</span></div>
+      </div>`;
+    }
+    const bm=(val,lbl)=>{const x=v(val)||0;const c=bc(x);return`<div class="mb"><span class="mb-l">${lbl}</span><div class="mb-tr"><div class="mb-fi" style="width:${Math.min(x,100)}%;background:${c}"></div></div><span class="mb-v" style="color:${c}">${x?x+'%':'—'}</span></div>`;};
+    return`<div class="ec s-${st}" onclick="openPanel('${nome}')">
+      <div class="ec-head">
+        <div class="ec-dot" style="background:${stDot(st)}"></div>
+        ${atg!==null?`<div class="ec-atg atg-${st}">${atg}%</div>`:'<div class="ec-atg atg-nd">—</div>'}
+      </div>
+      <div class="ec-body">
+        <div class="ec-name">${pl.nm}</div>
+        <div class="ec-cargo ${pl.tipo==='e3'?'e3':''}">${pl.cargo}</div>
+        <div class="mini-bars">
+          ${ps.c>0?bm(row?.ATG_CONQUISTA,'C'):''}
+          ${bm(row?.ATG_MAS,'M')}
+          ${bm(row?.ATG_TPV,'T')}
+          ${bm(row?.ATG_PRI_FINAL,'P')}
+        </div>
+        ${cartH}
+      </div>
+    </div>`;
+  }).join('');
+  // Hide upload cards if loaded
+  if(CSV&&CART)document.getElementById('upload-split').style.display='none';
+  else document.getElementById('upload-split').style.display='grid';
+}
+
+/* ══════════════════════════════════════════════════
+   PANEL
+══════════════════════════════════════════════════ */
+function openPanel(nome){
+  curNome=nome;curTab='kpis';
+  const pl=PLANS[nome];if(!pl)return;
+  const row=CSV?CSV.find(r=>r.NOME===nome):null;
+  const atg=row?v(row.ATG_PERFORMANCE):null;
+  document.getElementById('p-nm').textContent=pl.nm;
+  document.getElementById('p-cg').textContent=pl.cargo+(atg!==null&&atg>=100?' · 🎉 Bônus +20%':'');
+  const atgEl=document.getElementById('p-atg');
+  atgEl.textContent=atg!==null?atg+'%':'—';atgEl.style.color=bc(atg)||'var(--y)';
+  document.getElementById('p-atg-box').style.borderColor=bc(atg)||'rgba(255,255,255,.25)';
+  document.getElementById('panel').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  document.querySelectorAll('.ptab').forEach(t=>t.classList.toggle('active',t.getAttribute('onclick').includes("'kpis'")));
+  renderTab();
+}
+function closePanel(){
+  document.getElementById('panel').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow='';curNome=null;
+}
+function setTab(t,btn){
+  curTab=t;
+  document.querySelectorAll('.ptab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');renderTab();
+}
+function renderTab(){
+  if(!curNome)return;
+  const body=document.getElementById('pbody');
+  if(curTab==='kpis')body.innerHTML=buildKPIs(curNome);
+  if(curTab==='carteira')body.innerHTML=buildCartPanel(curNome);
+  if(curTab==='plano')body.innerHTML=buildPlan(curNome);
+  if(curTab==='sim')body.innerHTML=buildSim(curNome);
+  if(curTab==='perf')body.innerHTML=buildPerf(curNome);
+  if(curTab==='cult')body.innerHTML=buildCult(curNome);
+  if(curTab==='msg')body.innerHTML=buildMsg(curNome);
+}
+
+/* ══════════════════════════════════════════════════
+   KPIs TAB
+══════════════════════════════════════════════════ */
+function buildKPIs(nome){
+  const pl=PLANS[nome];
+  const row=CSV?CSV.find(r=>r.NOME===nome):null;
+  if(!row)return'<div style="padding:20px;text-align:center;color:#aaa;font-size:13px">📊 Carregue o CSV Gerencial para ver os KPIs</div>';
+  const ps=pesos(pl.tipo);const atg=v(row.ATG_PERFORMANCE);
+  const {e,r:rem,tot,pct:elPct}=elapsed();
+
+  function kRow(lbl,peso,atgVal,real,meta,note){
+    const a=v(atgVal),c=bc(a),fill=Math.min(a||0,200);
+    const gapH=peso>0&&a!==null&&a<100?`<span class="kg n">−${(100-a).toFixed(0)}pp</span>`:a!==null&&a>=100?`<span class="kg p">✓</span>`:'';
+    const rmH=(v(real)!==null&&v(meta)!==null)?`<span class="kr">${fK(v(real))} / ${fK(v(meta))}</span>`:'';
+    const pLbl=peso===0?`<span class="knopeso"> peso 0%</span>`:`<span class="kp">${peso}%</span>`;
+    return`<div class="krow">
+      <div class="kr-top"><span class="kn">${lbl}${pLbl}</span><div class="kvals">${rmH}<span class="ka" style="color:${c}">${p(atgVal)}</span>${gapH}</div></div>
+      <div class="ktrack"><div class="kfill" style="width:${(fill/200)*100}%;background:${c}"></div><div class="k100m"></div></div>
+      ${note?`<div class="knote">${note}</div>`:''}
+    </div>`;
+  }
+
+  // MAS breakdown
+  let masH='';
+  const masF1=v(row.MAS_FAIXA_1)||0,masF2=v(row.MAS_FAIXA_2)||0,masF3=v(row.MAS_FAIXA_3)||0,masF4=v(row.MAS_FAIXA_4)||0,masF5=v(row.MAS_FAIXA_5)||0;
+  if(masF1+masF2+masF3+masF4+masF5>0){
+    masH=`<div class="kpi-card"><div class="kc-title">Faixas MAS — Sellers com Produtos Adicionais</div>
+      <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;text-align:center">
+        ${[['F1',masF1,'Point+PIX'],['F2',masF2,'+ 1 prod'],['F3',masF3,'Software'],['F4',masF4,'Open Fin'],['F5',masF5,'Full']].map(([l,n,d])=>`<div style="background:${n>0?'var(--blul)':'#f5f5f5'};border-radius:7px;padding:8px 4px;border:1px solid ${n>0?'#90caf9':'var(--bdr)'}"><div style="font-size:18px;font-weight:900;color:${n>0?'var(--blu)':'#aaa'}">${n}</div><div style="font-size:9px;font-weight:700;color:${n>0?'var(--blu)':'#aaa'}">${l}</div><div style="font-size:8px;color:#aaa">${d}</div></div>`).join('')}
+      </div>
+    </div>`;
+  }
+
+  // TPV breakdown
+  let tpvH='';
+  const tpvD=v(row.TPV_DEBITO)||0,tpvC=v(row.TPV_CREDITO1X)||0,tpvP=v(row.TPV_PARCELADO)||0,tpvTot=v(row.TPV_TOTAL)||0;
+  if(tpvTot>0){
+    const pctPar=tpvTot>0?Math.round(tpvP/tpvTot*100):0;
+    const pctC1=tpvTot>0?Math.round(tpvC/tpvTot*100):0;
+    const pctDeb=tpvTot>0?Math.round(tpvD/tpvTot*100):0;
+    tpvH=`<div class="kpi-card"><div class="kc-title">Composição do TPV — Total: ${fK(tpvTot)}</div>
+      <div class="krow"><div class="kr-top"><span class="kn">Parcelado 🏆</span><span class="ka" style="color:var(--gn)">${fK(tpvP)} (${pctPar}%)</span></div><div class="ktrack"><div class="kfill" style="width:${pctPar}%;background:var(--gnm)"></div><div class="k100m"></div></div><div class="knote">Take Rate ˜8% — prioridade máxima</div></div>
+      <div class="krow"><div class="kr-top"><span class="kn">Crédito 1x</span><span class="ka" style="color:var(--am)">${fK(tpvC)} (${pctC1}%)</span></div><div class="ktrack"><div class="kfill" style="width:${pctC1}%;background:var(--am)"></div><div class="k100m"></div></div></div>
+      <div class="krow"><div class="kr-top"><span class="kn">Débito/Pix</span><span class="ka" style="color:#888">${fK(tpvD)} (${pctDeb}%)</span></div><div class="ktrack"><div class="kfill" style="width:${pctDeb}%;background:#aaa"></div><div class="k100m"></div></div></div>
+      ${pctPar<40?`<div class="alert-banner ab-warn"><span class="ab-icon">⚠️</span><span class="ab-txt">Share de parcelado abaixo de 40% — orientar sellers a incentivar parcelamento no PDV</span></div>`:''}
+    </div>`;
+  }
+
+  // PRI breakdown
+  let priH='';
+  const priTpv=v(row.ATG_PRI_TPV),priFinal=v(row.ATG_PRI_FINAL);
+  const campeao=v(row.CAMPEAO)||0,muitoR=v(row.MUITO_RENTAVEL)||0,rentavel=v(row.RENTAVEL)||0,poucoR=v(row.POUCO_RENTAVEL)||0,naoR=v(row.NAO_RENTAVEL)||0;
+  if(campeao+muitoR+rentavel+poucoR+naoR>0){
+    priH=`<div class="kpi-card"><div class="kc-title">Composição PRI — Categorias de Sellers</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        ${[['🏆',campeao,'Campeão','var(--y)','#041f40'],['💎',muitoR,'Muito Rent.','var(--gnm)','#fff'],['✅',rentavel,'Rentável','var(--blu)','#fff'],['📊',poucoR,'Pouco Rent.','var(--am)','#fff'],['⚠️',naoR,'Não Rent.','var(--rd)','#fff']].map(([ico,n,lbl,bg,tc])=>n>0?`<div style="background:${bg};border-radius:8px;padding:8px 10px;text-align:center;min-width:60px"><div style="font-size:16px">${ico}</div><div style="font-size:18px;font-weight:900;color:${tc}">${n}</div><div style="font-size:8px;font-weight:700;color:${tc==='#fff'?'rgba(255,255,255,.8)':tc};margin-top:1px">${lbl}</div></div>`:'')}
+      </div>
+    </div>`;
+  }
+
+  const gaps=[{n:'Conquista',peso:ps.c,a:v(row.ATG_CONQUISTA)},{n:'MAS/Aderência',peso:ps.m,a:v(row.ATG_MAS)},{n:'TPV',peso:ps.t,a:v(row.ATG_TPV)},{n:'PRI/Pricing',peso:ps.p,a:v(row.ATG_PRI_FINAL)}].filter(x=>x.peso>0).map(x=>({...x,gap:Math.max(0,x.peso-(x.a||0)*x.peso/100)})).sort((a,b)=>b.gap-a.gap);
+  let gboxH='';
+  if(atg!==null&&atg<100){
+    const nd=(100-atg).toFixed(1);const cls=atg<50?'crit':'warn';const tc=atg<50?'var(--rd)':'var(--am)';
+    gboxH=`<div class="gbox ${cls}"><div class="gbox-t" style="color:${tc}">⚡ Para 100% — faltam ${nd}pp</div>${gaps.filter(x=>x.gap>0.5).slice(0,2).map(x=>`<div class="gi"><div class="gd" style="background:${bc(x.a)}"></div><div class="gt"><b>${x.n}</b> (${x.peso}%) em ${x.a!==null?x.a+'%':'—'} → gap de <b>${x.gap.toFixed(1)}pp</b></div></div>`).join('')}</div>`;
+  }else if(atg!==null&&atg>=100){
+    gboxH=`<div class="gbox ok"><div class="gbox-t" style="color:var(--gn)">✅ Meta batida — ${(atg-100).toFixed(0)}pp acima de 100%</div><div class="gi"><div class="gd" style="background:var(--gnm)"></div><div class="gt" style="color:var(--gn)">Bônus +20% garantido! Mantém o ritmo 💪</div></div></div>`;
+  }
+
+  // History strip
+  const hist=loadHist();
+  const hvals=hist.map(h=>({d:h.date,a:h.ex[nome]?.atg??null})).filter(x=>x.a!==null);
+  let histH='';
+  if(hvals.length>=2){
+    const last=hvals[hvals.length-1].a,prev=hvals[hvals.length-2].a,delta=last-prev;
+    const dc=delta>0?'var(--gnm)':delta<0?'var(--rd)':'#aaa';
+    const bars=hvals.map(x=>{const h=Math.max(4,Math.round((x.a/Math.max(...hvals.map(y=>y.a),100))*28));const c=bc(x.a);return`<div class="eh-bw"><span class="eh-val" style="color:${c}">${x.a}%</span><div class="eh-b" style="height:${h}px;background:${c}"></div><span class="eh-date">${x.d.substring(0,5)}</span></div>`;}).join('');
+    histH=`<div class="eh"><div class="eh-t">Evolução (${hvals.length} uploads)<span style="color:${dc}">${delta>0?'+':''}${delta}pp</span></div><div class="eh-track">${bars}</div></div>`;
+  }
+
+  const paceH=`<div class="pace"><div class="pace-t">📅 ${todayStr()}</div>
+    <div class="pace-r"><span class="pace-l">Dias decorridos</span><div class="pace-bar"><div class="pace-f" style="width:${elPct}%;background:var(--y)"></div></div><span class="pace-v">${e}/${tot}</span></div>
+    <div class="pace-r"><span class="pace-l">Pace esperado</span><div class="pace-bar"><div class="pace-f" style="width:${elPct}%;background:#aac4e0"></div></div><span class="pace-v">${elPct}%</span></div>
+    <div class="pace-r"><span class="pace-l">ATG Atual</span><div class="pace-bar"><div class="pace-f" style="width:${Math.min(atg||0,100)}%;background:${bc(atg)}"></div></div><span class="pace-v" style="color:${bc(atg)}">${p(atg)}</span></div>
+    <div style="font-size:10px;color:#7fa8d4;margin-top:4px">${rem} dias úteis restantes em junho · ${atg!==null&&atg>=(elPct-5)?'✅ No ritmo':'⚠️ Abaixo do ritmo esperado'}</div>
+  </div>`;
+
+  return gboxH+histH+paceH+
+    `<div class="kpi-card"><div class="kc-title">KPIs de Atingimento</div>
+      ${kRow('Conquista',ps.c,row.ATG_CONQUISTA,row.QTD_CONQUISTA,row.M_CONQUISTA,null)}
+      ${kRow('MAS / Aderência',ps.m,row.ATG_MAS,row.TOTAL_MAS_POND,row.M_MAS,'Sellers de M0 com >R$20k em M1 e M2')}
+      ${kRow('TPV Ponderado',ps.t,row.ATG_TPV,row.TPV_TOTAL,row.M_TPV,null)}
+      ${kRow('PRI / Pricing',ps.p,row.ATG_PRI_FINAL,null,null,null)}
+    </div>`+masH+tpvH+priH;
+}
+
+/* ══════════════════════════════════════════════════
+   CARTEIRA PANEL (inside exec panel)
+══════════════════════════════════════════════════ */
+function buildCartPanel(nome){
+  if(!CART)return'<div style="padding:20px;text-align:center;color:#aaa;font-size:13px">📂 Carregue o CSV Carteira para ver os sellers</div>';
+  const {sellers,alertas}=getCarteiradoExec(nome);
+  if(!sellers.length)return'<div style="padding:20px;text-align:center;color:#aaa;font-size:13px">Nenhum seller encontrado na carteira deste executivo.</div>';
+
+  const semTrans=sellers.filter(s=>s.tpv_m0===0);
+  const abaixo20=sellers.filter(s=>s.tpv_m0>0&&s.tpv_m0<20000);
+  const aderentes=sellers.filter(s=>s.tpv_m0>=20000);
+  const tier3plus=sellers.filter(s=>s.tier>=3);
+  const totalTPV=sellers.reduce((s,x)=>s+x.tpv_m0,0);
+  const semOPF=sellers.filter(s=>!s.opf||s.opf==='0'||s.opf==='-');
+  const semSWE=sellers.filter(s=>!s.swe||s.swe==='0'||s.swe==='-');
+
+  let alertasH=alertas.map(a=>`<div class="alert-banner ${a.tipo==='crit'?'ab-crit':'ab-warn'}"><span class="ab-icon">${a.tipo==='crit'?'🚨':'⚠️'}</span><span class="ab-txt">${a.msg}</span></div>`).join('');
+
+  const summH=`<div class="kpi-card"><div class="kc-title">Resumo da Carteira</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin-bottom:8px">
+      <div style="background:var(--gnbg);border-radius:7px;padding:8px"><div style="font-size:20px;font-weight:900;color:var(--gn)">${aderentes.length}</div><div style="font-size:9px;font-weight:700;color:var(--gn)">≥R$20k M0</div></div>
+      <div style="background:${abaixo20.length>0?'var(--ambg)':'var(--gnbg)'};border-radius:7px;padding:8px"><div style="font-size:20px;font-weight:900;color:${abaixo20.length>0?'var(--am)':'var(--gn)'}">${abaixo20.length}</div><div style="font-size:9px;font-weight:700;color:${abaixo20.length>0?'var(--am)':'var(--gn)'}">&lt;R$20k M0</div></div>
+      <div style="background:${semTrans.length>0?'var(--rdbg)':'var(--gnbg)'};border-radius:7px;padding:8px"><div style="font-size:20px;font-weight:900;color:${semTrans.length>0?'var(--rd)':'var(--gn)'}">${semTrans.length}</div><div style="font-size:9px;font-weight:700;color:${semTrans.length>0?'var(--rd)':'var(--gn)'}">Sem transação</div></div>
+    </div>
+    <div style="font-size:11px;color:#555;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
+      <span>TPV Total M0: <b style="color:${bc(100)}">${fK(totalTPV)}</b></span>
+      <span>Tier ≥3: <b style="color:var(--gn)">${tier3plus.length}</b></span>
+      <span>Sem OPF: <b style="color:var(--am)">${semOPF.length}</b></span>
+      <span>Sem SWE: <b style="color:var(--am)">${semSWE.length}</b></span>
+    </div>
+  </div>`;
+
+  const tierColors=['#aaa','#e53935','#fb8c00','#43a047','#1565c0','#6a1b9a'];
+  const tierLabels=['Sem TPV','< R$20k','R$20–30k','R$30–75k','R$75–100k','> R$100k'];
+
+  const sellersH=sellers.map(s=>{
+    const tc=tierColors[s.tier];
+    return`<div class="seller-row" title="${s.alertas.map(a=>a.msg).join(' | ')}">
+      <div class="sr-dot" style="background:${tc}"></div>
+      <div style="flex:1;min-width:0">
+        <div class="sr-name">${s.nome}</div>
+        <div style="font-size:9px;color:#aaa">${s.dtAq?'Aq: '+s.dtAq.substring(0,10):''}</div>
+      </div>
+      <div style="text-align:right;flex-shrink:0">
+        <div class="sr-tpv" style="color:${tc}">${fK(s.tpv_m0)}</div>
+        <div style="font-size:9px;color:#aaa">${tierLabels[s.tier]}</div>
+      </div>
+      <div class="sr-flags">
+        ${s.point==='1'?'<span class="sr-flag flag-pt">PT</span>':''}
+        ${s.pix==='1'?'<span class="sr-flag flag-px">PIX</span>':''}
+        ${s.opf==='1'?'<span class="sr-flag flag-opf">OPF</span>':''}
+        ${s.swe==='1'?'<span class="sr-flag flag-swe">SWE</span>':''}
+        ${s.tpv_m0>=20000?'<span class="sr-flag flag-ok">✓MAS</span>':'<span class="sr-flag flag-crit">✗MAS</span>'}
+      </div>
+    </div>`;
+  }).join('');
+
+  return alertasH+summH+
+    `<div class="cart-section"><div class="cart-title">Sellers (${sellers.length}) — ordenados por TPV M0 mai/26</div>${sellersH}</div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   CARTEIRA PAGE (full page)
+══════════════════════════════════════════════════ */
+function renderCarteiraPage(){
+  // Route based on active sub-view
+  if(cartView==='dir'){renderDirecionamentos();return;}
+  if(cartView==='hub'){renderHubCart();return;}
+  renderCarteiraPage_table();
+}
+function renderCarteiraPage_table(){
+  if(!CART){
+    document.getElementById('cart-tbl').innerHTML='';
+    return;
+  }
+  const {sellers:allSellers,alertas}=getAllCarteira();
+  const execs=[...new Set(allSellers.map(s=>s.exec).filter(Boolean))];
+  const cf=document.getElementById('cart-filters');
+  if(cf)cf.innerHTML=
+    `<button class="cf-btn ${cartFilter==='all'?'active':''}" onclick="filterCart('all',this)">Todos (${allSellers.length})</button>`+
+    `<button class="cf-btn ${cartFilter==='crit'?'active':''}" onclick="filterCart('crit',this)">🚨 Sem Trans. (${allSellers.filter(s=>s.tpv_m0===0).length})</button>`+
+    `<button class="cf-btn ${cartFilter==='warn'?'active':''}" onclick="filterCart('warn',this)">⚠️ Abaixo 20k (${allSellers.filter(s=>s.tpv_m0>0&&s.tpv_m0<20000).length})</button>`+
+    `<button class="cf-btn ${cartFilter==='ok'?'active':''}" onclick="filterCart('ok',this)">✅ Aderentes (${allSellers.filter(s=>s.tpv_m0>=20000).length})</button>`+
+    `<button class="cf-btn ${cartFilter==='sem_opf'?'active':''}" onclick="filterCart('sem_opf',this)">📲 Sem OPF (${allSellers.filter(s=>!s.opf||s.opf==='0'||s.opf==='-').length})</button>`+
+    execs.map(e=>{const pl=Object.values(PLANS).find((p,i)=>Object.keys(PLANS)[i]===e);const nm=pl?pl.nm:e.split(' ')[0];return`<button class="cf-btn ${cartFilter===e?'active':''}" onclick="filterCart('${e}',this)">${nm.split(' ')[0]}</button>`;}).join('');
+  renderCartTable(allSellers);
+}
+
+function filterCart(f,btn){
+  cartFilter=f;
+  document.querySelectorAll('.cf-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  if(!CART)return;
+  const {sellers}=getAllCarteira();renderCartTable(sellers);
+}
+
+function renderCartTable(allSellers){
+  let filtered=allSellers;
+  if(cartFilter==='crit')filtered=allSellers.filter(s=>s.tpv_m0===0);
+  else if(cartFilter==='warn')filtered=allSellers.filter(s=>s.tpv_m0>0&&s.tpv_m0<20000);
+  else if(cartFilter==='ok')filtered=allSellers.filter(s=>s.tpv_m0>=20000);
+  else if(cartFilter==='sem_opf')filtered=allSellers.filter(s=>!s.opf||s.opf==='0'||s.opf==='-');
+  else if(cartFilter!=='all')filtered=allSellers.filter(s=>s.exec===cartFilter);
+
+  const tierColors=['#ccc','#e53935','#fb8c00','#43a047','#1565c0','#6a1b9a'];
+  const tierLabels=['Sem TPV','< 20k','20–30k','30–75k','75–100k','> 100k'];
+
+  const html=`<thead><tr>
+    <th>Seller</th><th>Executivo</th>
+    <th onclick="sortCart('tpv_m0')" style="cursor:pointer">TPV M0 mai ↕</th>
+    <th onclick="sortCart('tpv_m1')" style="cursor:pointer">TPV M1 abr ↕</th>
+    <th onclick="sortCart('tpv_m2')" style="cursor:pointer">TPV M2 mar ↕</th>
+    <th>Tier</th><th>PT</th><th>PIX</th><th>OPF</th><th>SWE</th><th>MAS</th><th>Alertas</th>
+  </tr></thead><tbody>
+  ${filtered.map(s=>{
+    const tc=tierColors[s.tier];
+    const plKey=Object.keys(PLANS).find(k=>k===s.exec);
+    const pl=plKey?PLANS[plKey]:null;
+    const nm=pl?pl.nm:(s.exec?s.exec.split(' ').slice(0,2).map(w=>w.charAt(0)+w.slice(1).toLowerCase()).join(' '):'—');
+    const flag=(v,lbl)=>v==='1'?`<span style="color:var(--gn);font-weight:700">${lbl}</span>`:`<span style="color:#e53935">✗</span>`;
+    return`<tr>
+      <td style="font-weight:700;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.nome}</td>
+      <td style="font-size:10px;color:#888;white-space:nowrap">${nm}</td>
+      <td><span class="tpv-pill tpv-${s.tier}">${s.tpv_m0>0?fK(s.tpv_m0):'—'}</span></td>
+      <td style="font-size:11px;color:${s.adh_m1?'var(--gn)':'var(--am)'}">${s.tpv_m1>0?fK(s.tpv_m1):'\u2014'}</td>
+      <td style="font-size:11px;color:${s.adh_m2?'var(--gn)':'var(--am)'}">${s.tpv_m2>0?fK(s.tpv_m2):'\u2014'}</td>
+      <td><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${tc};vertical-align:middle;margin-right:4px"></span><span style="font-size:10px">${tierLabels[s.tier]}</span></td>
+      <td>${flag(s.point,'PT')}</td>
+      <td>${flag(s.pix,'PIX')}</td>
+      <td>${flag(s.opf,'OPF')}</td>
+      <td>${flag(s.swe,'SWE')}</td>
+      <td>${s.tpv_m0>=20000?'<span style="color:var(--gn);font-weight:700">✓</span>':'<span style="color:var(--rd);font-weight:700">✗</span>'}</td>
+      <td style="font-size:9px">${s.alertas.filter(a=>a.tipo!=='info').map(a=>`<span style="color:${a.tipo==='crit'?'var(--rd)':'var(--am)'}">${a.msg}</span>`).join('<br>')}</td>
+    </tr>`;
+  }).join('')}
+  </tbody>`;
+  document.getElementById('cart-tbl').innerHTML=html;
+}
+
+function sortCart(col){
+  if(!CART)return;
+  if(cartSort.col===col)cartSort.dir*=-1;else{cartSort.col=col;cartSort.dir=-1;}
+  const {sellers}=getAllCarteira();
+  sellers.sort((a,b)=>(a[col]-b[col])*cartSort.dir);
+  renderCartTable(sellers);
+}
+
+/* ══════════════════════════════════════════════════
+   PLAN TAB
+══════════════════════════════════════════════════ */
+function buildPlan(nome){
+  const pl=PLANS[nome];if(!pl)return'';
+  const row=CSV?CSV.find(r=>r.NOME===nome):null;
+  const cw_idx=Math.max(0,(curWeek()||1)-1);
+  if(planW[nome]===undefined)planW[nome]=cw_idx;
+  const wi=planW[nome];const sem=pl.semanas[wi];const isCw=wi===cw_idx;
+  const {d:wkD,t:wkT}=getWkTodos(nome,wi);const prog=wkT>0?Math.round(wkD/wkT*100):0;
+
+  const wtabs=pl.semanas.map((s,i)=>{
+    const isCwI=i===cw_idx;const isAct=i===wi;const {d,t}=getWkTodos(nome,i);
+    return`<button class="wt ${isAct?'active':''} ${isCwI&&!isAct?'cw':''}" onclick="setPW('${nome}',${i})">${isCwI?'⚡ ':''}${s.t.split('·')[0].trim()} ${d}/${t}</button>`;
+  }).join('');
+
+  const dynH=row?(()=>{
+    const {e,r:rem,pct:ep}=elapsed();
+    const atg=v(row.ATG_PERFORMANCE)||0,qc=v(row.QTD_CONQUISTA)||0,mc=v(row.M_CONQUISTA)||0;
+    const atgM=v(row.ATG_MAS)||0,atgT=v(row.ATG_TPV)||0;
+    const fl=Math.max(0,mc-qc);const rSem=rem>0?Math.ceil(fl/Math.ceil(rem/5)):fl;
+    const atrasado=atg<(ep-10);
+    return`<div class="pace" style="margin-bottom:12px;background:${atrasado?'#7f0000':'var(--bl)'}">
+      <div class="pace-t">📍 Status: ${e}/${elapsed().tot} dias decorridos</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:11px">
+        <div style="color:#aac4e0">Conquista: <b style="color:#fff">${qc}/${mc} (${p(row.ATG_CONQUISTA)})</b>${fl>0?` <span style="color:#ff8a80">−${fl} · ~${rSem}/sem</span>`:''}</div>
+        <div style="color:#aac4e0">MAS/Aderência: <b style="color:${bc(atgM)}">${p(row.ATG_MAS)}</b></div>
+        <div style="color:#aac4e0">TPV: <b style="color:${bc(atgT)}">${p(row.ATG_TPV)}</b></div>
+        <div style="color:#aac4e0">Dias restantes: <b style="color:var(--y)">${elapsed().r}</b></div>
+      </div>
+    </div>`;
+  })():'';
+
+  const acoesH=sem?sem.acoes.map((a,ai)=>{
+    const done=getTodo(nome,wi,ai);
+    return`<div class="ai"><div class="chk ${done?'done':''} ${a.urgente&&!done?'urg':''}" onclick="toggleTd('${nome}',${wi},${ai})"></div><div class="at ${done?'done':''} ${a.urgente&&!done?'urg':''}">${a.urgente&&!done?'🔴 ':''}${a.txt}</div></div>`;
+  }).join(''):'';
+
+  return`<div class="diag">${pl.diag}</div>
+    <div class="obj">🎯 ${pl.obj}</div>
+    ${dynH}
+    <div class="wtabs">${wtabs}</div>
+    <div class="wc">
+      <div class="wtema">${sem?sem.t:''}<span class="wtb ${isCw?'cw':''}">${sem?sem.tema:''}</span></div>
+      <div class="wprog"><span class="wp-l">Ações realizadas</span><div class="wp-bar"><div class="wp-f" style="width:${prog}%;background:${bc(prog)}"></div></div><span class="wp-v">${wkD}/${wkT} (${prog}%)</span></div>
+      ${acoesH}
+    </div>`;
+}
+function setPW(nome,wi){planW[nome]=wi;renderTab();}
+function toggleTd(nome,wi,ai){saveTodo(nome,wi,ai,!getTodo(nome,wi,ai));renderTab();renderQInner();}
+
+/* ══════════════════════════════════════════════════
+   SIMULATOR TAB
+══════════════════════════════════════════════════ */
+function buildSim(nome){
+  const pl=PLANS[nome];if(!pl)return'';
+  const row=CSV?CSV.find(r=>r.NOME===nome):null;
+  const ps=pesos(pl.tipo);
+  if(!simS[nome])simS[nome]={c:Math.min(v(row?.ATG_CONQUISTA)||0,200),m:Math.min(v(row?.ATG_MAS)||0,200),t:Math.min(v(row?.ATG_TPV)||0,200),pr:Math.min(v(row?.ATG_PRI_FINAL)||0,200)};
+  const s=simS[nome],csv_atg=v(row?.ATG_PERFORMANCE)||0;
+  const calc=Math.round(s.c*ps.c/100+s.m*ps.m/100+s.t*ps.t/100+s.pr*ps.p/100);
+  const delta=calc-csv_atg;const cc=calc>=100?'#69f0ae':calc>=70?'#ffd740':'#ff8a80';
+  const {r:rem}=elapsed();
+  let hintH='';
+  if(calc<100){
+    const gap=100-calc;
+    const kps=[{k:'c',n:'Conquista',p:ps.c,cur:s.c},{k:'m',n:'MAS/Aderência',p:ps.m,cur:s.m},{k:'t',n:'TPV',p:ps.t,cur:s.t},{k:'pr',n:'PRI',p:ps.p,cur:s.pr}].filter(x=>x.p>0&&x.cur<100).sort((a,b)=>b.p-a.p);
+    hintH=`<div class="sim-hint"><b style="color:var(--y)">Para chegar a 100% (faltam ${gap}pp):</b><br>${kps.slice(0,3).map(x=>{const nd=Math.min(200,Math.ceil(x.cur+gap*100/x.p));return`<b style="color:#aac4e0">${x.n}</b>: ${x.cur}% → ${nd}% → +${((nd-x.cur)*x.p/100).toFixed(1)}pp`;}).join(' · ')}${rem>0?`<br><span style="color:#7fa8d4">⏱️ ${rem} dias · +${(gap/rem).toFixed(1)}pp/dia necessário</span>`:''}</div>`;
+  }else{hintH=`<div class="sim-hint" style="background:rgba(105,240,174,.1)"><b style="color:#69f0ae">✅ Bônus +20% desbloqueado!</b></div>`;}
+
+  const sli=(k,lbl,p,val)=>`<div class="sli ${p===0?'sli-dis':''}"><div class="sli-t"><span class="sli-n">${lbl}<span class="sli-p"> ${p}%</span></span><span class="sli-v" id="sv_${esc(nome)}_${k}">${val}%</span></div><input type="range" min="0" max="200" value="${val}" oninput="upSim('${nome}','${k}',this.value)" ${p===0?'disabled':''}></div>`;
+
+  return`<div class="sim">
+    <div class="sim-t">🧮 Simulador de MÁXIMO</div>
+    <div class="sim-top">
+      <div class="sim-atg" id="satg_${esc(nome)}">
+        <div class="sa-n" style="color:${cc}">${calc}%</div>
+        <div class="sa-l">Projeção</div>
+        <div class="sa-d" style="color:${delta>=0?'#69f0ae':'#ff8a80'}">${delta>=0?'+':''}${delta}pp</div>
+      </div>
+      <div class="sim-info">
+        <div class="si-r"><span>Bônus +20%</span><span>${calc>=100?'<span class="si-badge">✓ Desbloqueado</span>':'<span class="si-ng">✗ Ainda não</span>'}</span></div>
+        <div class="si-r"><span>Atual (CSV)</span><span class="si-v">${csv_atg}%</span></div>
+        <div class="si-r"><span>Dias restantes</span><span class="si-v">${rem}</span></div>
+        ${hintH}
+      </div>
+    </div>
+    <div class="sliders">
+      ${sli('c','Conquista',ps.c,s.c)}${sli('m','MAS/Aderência',ps.m,s.m)}
+      ${sli('t','TPV',ps.t,s.t)}${sli('pr','PRI/Pricing',ps.p,s.pr)}
+    </div>
+  </div>`;
+}
+function upSim(nome,k,val){
+  if(!simS[nome])simS[nome]={c:0,m:0,t:0,pr:0};
+  simS[nome][k]=parseInt(val);
+  const el=document.getElementById(`sv_${esc(nome)}_${k}`);if(el)el.textContent=val+'%';
+  const pl=PLANS[nome];if(!pl)return;
+  const ps=pesos(pl.tipo);const s=simS[nome];
+  const row=CSV?CSV.find(r=>r.NOME===nome):null;const csv_atg=v(row?.ATG_PERFORMANCE)||0;
+  const calc=Math.round(s.c*ps.c/100+s.m*ps.m/100+s.t*ps.t/100+s.pr*ps.p/100);
+  const delta=calc-csv_atg;const cc=calc>=100?'#69f0ae':calc>=70?'#ffd740':'#ff8a80';
+  const box=document.getElementById(`satg_${esc(nome)}`);
+  if(box){box.querySelector('.sa-n').textContent=calc+'%';box.querySelector('.sa-n').style.color=cc;box.querySelector('.sa-d').textContent=(delta>=0?'+':'')+delta+'pp';box.querySelector('.sa-d').style.color=delta>=0?'#69f0ae':'#ff8a80';}
+}
+
+/* ══════════════════════════════════════════════════
+   PROFILE TAB
+══════════════════════════════════════════════════ */
+function buildPerf(nome){
+  const prof=getProf(nome);
+  const notes={1:'Precisa de desenvolvimento',2:'Em desenvolvimento',3:'Adequado',4:'Destaque',5:'Referência'};
+  const avg=PROFILE_CATS.reduce((s,c)=>s+(prof[c.k]||0),0)/PROFILE_CATS.length;
+  const avgC=avg>=4?'var(--gn)':avg>=3?'var(--am)':'var(--rd)';
+  const pontos=PROFILE_CATS.filter(c=>(prof[c.k]||0)>=4).map(c=>c.lbl);
+  const dev=PROFILE_CATS.filter(c=>(prof[c.k]||0)<=2&&prof[c.k]>0).map(c=>c.lbl);
+  return`<div style="background:var(--g2);border-radius:9px;padding:12px;margin-bottom:12px;border:1px solid var(--bdr)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <span style="font-size:10px;font-weight:800;color:var(--bl);text-transform:uppercase;letter-spacing:.8px">Avaliação de Perfil</span>
+      ${avg>0?`<span style="font-size:16px;font-weight:900;color:${avgC}">${avg.toFixed(1)}/5.0</span>`:''}
+    </div>
+    ${pontos.length?`<div style="font-size:11px;color:var(--gn);margin-bottom:2px">💪 Destaques: ${pontos.join(', ')}</div>`:''}
+    ${dev.length?`<div style="font-size:11px;color:var(--am)">📈 Desenvolver: ${dev.join(', ')}</div>`:''}
+  </div>
+  <div class="prof-grid">${PROFILE_CATS.map(cat=>{
+    const rat=prof[cat.k]||0;
+    const stars=Array.from({length:5},(_,i)=>`<span class="star ${i<rat?'on':''}" onclick="setRat('${nome}','${cat.k}',${i+1})" title="${notes[i+1]||''}">${i<rat?'★':'☆'}</span>`).join('');
+    const tipKey=rat<=2&&rat>0?'na':rat===3?'al':rat>=4?'ac':null;
+    const tipTxt=tipKey&&PROF_TIPS[cat.k]?PROF_TIPS[cat.k][tipKey]:'';
+    return`<div class="prof-item"><div class="prof-l">${cat.ico} ${cat.lbl}</div><div class="stars">${stars}</div><div class="prof-n">${rat>0?notes[rat]:'Clique para avaliar'}</div>${tipTxt?`<div class="prof-tip"><b>💡 Dica:</b> ${tipTxt}</div>`:''}</div>`;
+  }).join('')}</div>`;
+}
+function setRat(nome,k,val){const p=getProf(nome);p[k]=val;saveProf(nome,p);renderTab();}
+
+/* ══════════════════════════════════════════════════
+   CULTURA TAB
+══════════════════════════════════════════════════ */
+function buildCult(nome){
+  const d=getCult(nome);
+  const scores=CULTURA_PILARES.map(p=>({...p,val:d[p.k]||null}));
+  const rated=scores.filter(s=>s.val);
+  const total_score=rated.reduce((s,p)=>{const o=CULT_OPTS.find(x=>x.k===p.val);return s+(o?o.score:0);},0);
+  const max_score=rated.length*3;const pct=max_score>0?Math.round(total_score/max_score*100):0;
+  const pctC=pct>=80?'var(--gnm)':pct>=50?'var(--am)':'var(--rd)';
+  const summaryH=rated.length>0?`<div class="cult-summary">
+    <div class="cult-sum-t">Resumo Cultural (${rated.length}/${CULTURA_PILARES.length} avaliados)</div>
+    ${CULT_OPTS.slice().reverse().map(opt=>{const cnt=scores.filter(s=>s.val===opt.k).length;const p=rated.length>0?Math.round(cnt/CULTURA_PILARES.length*100):0;const colors={na:'#e53935',al:'#fb8c00',ac:'#43a047'};return cnt>0?`<div class="cult-sum-row"><span class="cult-sum-l">${opt.lbl}</span><div class="cult-sum-bar"><div class="cult-sum-f" style="width:${p}%;background:${colors[opt.k]}"></div></div><span class="cult-sum-v">${cnt}</span></div>`:'';}).join('')}
+    <div style="font-size:10px;color:#7fa8d4;margin-top:6px">Score geral: <b style="color:${pctC}">${pct}%</b></div>
+  </div>`:'<div style="background:var(--g2);border-radius:8px;padding:10px 12px;border:1px solid var(--bdr);font-size:12px;color:#aaa;margin-bottom:12px">Clique nas opções abaixo para avaliar cada pilar cultural.</div>';
+  const pilarsH=CULTURA_PILARES.map(p=>{
+    const cur=d[p.k]||null;
+    const opts=CULT_OPTS.map(o=>`<span class="cult-opt ${cur===o.k?o.cls:''}" onclick="setCultRat('${nome}','${p.k}','${o.k}')">${o.lbl}</span>`).join('');
+    const tipKey=cur==='na'?'na':cur==='al'?'al':cur==='ac'?'ac':null;
+    const tipTxt=tipKey&&CULT_TIPS[p.k]?CULT_TIPS[p.k][tipKey]:'';
+    return`<div class="cult-item"><div class="cult-pilar">🔷 ${p.lbl}</div><div class="cult-opts">${opts}</div>${tipTxt?`<div class="prof-tip" style="margin-top:8px"><b>💡 Dica:</b> ${tipTxt}</div>`:''}</div>`;
+  }).join('');
+  return summaryH+'<div class="cult-grid">'+pilarsH+'</div>';
+}
+function setCultRat(nome,k,val){const d=getCult(nome);d[k]=val;saveCult(nome,d);renderTab();}
+
+/* ══════════════════════════════════════════════════
+   MESSAGE TAB
+══════════════════════════════════════════════════ */
+function buildMsg(nome){
+  const pl=PLANS[nome];if(!pl)return'';
+  const cw_idx=Math.max(0,(curWeek()||1)-1);
+  if(planW[nome]===undefined)planW[nome]=cw_idx;
+  const wi=planW[nome];
+  const mwBtns=pl.semanas.map((s,i)=>`<button class="mw-b ${i===wi?'active':''}" onclick="setMW('${nome}',${i})">${s.t.split('·')[0].trim()}</button>`).join('');
+  const msg=genMsg(nome,wi);
+  return`<div>
+    <div style="font-size:10px;font-weight:800;color:var(--bl);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Gerar Mensagem de Direcionamento</div>
+    <div class="mw-sel">${mwBtns}</div>
+    <textarea class="msg-ta" id="mta_${esc(nome)}">${msg}</textarea>
+    <div class="msg-acts">
+      <button class="msg-btn mb-rg" onclick="regenMsg('${nome}',${wi})">🔄 Regenerar</button>
+      <button class="msg-btn mb-bl" onclick="copyMsg('${nome}')">📋 Copiar</button>
+      <button class="msg-btn mb-wa" onclick="sendWA('${nome}')">📱 WhatsApp</button>
+      <button class="msg-btn mb-em" onclick="sendEmail('${nome}',${wi})">📧 E-mail</button>
+    </div>
+  </div>`;
+}
+function setMW(nome,wi){planW[nome]=wi;renderTab();}
+function genMsg(nome,wi){
+  const pl=PLANS[nome];if(!pl)return'';
+  const sem=pl.semanas[wi];if(!sem)return'';
+  const row=CSV?CSV.find(r=>r.NOME===nome):null;
+  const atg=row?v(row.ATG_PERFORMANCE):null;const {r:rem}=elapsed();
+  return`Olá, ${pl.nm.split(' ')[0]}! 👋\n\nAqui vai o alinhamento de ${sem.t} — ${sem.tema}.\n\n${atg!==null?`📊 Você está em ${atg}% do ATG_PERFORMANCE. ${atg>=100?'Bônus +20% garantido! 🎉':'Vamos juntos buscar os 100%! 💪'}`:''}${rem>0?`\n⏱️ Restam ${rem} dias úteis em junho — cada dia conta!`:''}\n\n🎯 Foco desta semana:\n${sem.acoes.map((a,i)=>`${i+1}. ${a.txt}`).join('\n')}\n\n${pl.gap_kpi&&!pl.gap_kpi.includes('Sem gaps')?`⚡ Ponto de atenção: ${pl.gap_kpi}`:'✅ Sem gaps críticos — mantém o ritmo!'}\n\nQualquer dúvida, chama! 🚀\nTL SP08`;
+}
+function regenMsg(nome,wi){const ta=document.getElementById(`mta_${esc(nome)}`);if(ta)ta.value=genMsg(nome,wi);}
+function copyMsg(nome){const ta=document.getElementById(`mta_${esc(nome)}`);if(!ta)return;navigator.clipboard?.writeText(ta.value).then(()=>toast('Copiado!',true)).catch(()=>{ta.select();document.execCommand('copy');toast('Copiado!',true)});}
+function sendWA(nome){const ta=document.getElementById(`mta_${esc(nome)}`);if(ta)window.open('https://wa.me/?text='+encodeURIComponent(ta.value),'_blank');}
+function sendEmail(nome,wi){const pl=PLANS[nome];const ta=document.getElementById(`mta_${esc(nome)}`);const sub=`Direcionamento FDVP — ${pl?.nm||nome} — ${new Date().toLocaleDateString('pt-BR')}`;if(ta)window.open(`mailto:?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(ta.value)}`,'_blank');}
+
+/* ══════════════════════════════════════════════════
+   ANALYSIS PANEL
+══════════════════════════════════════════════════ */
+function renderAnalysis(){
+  const panel=document.getElementById('analysis-panel');
+  const body=document.getElementById('ap-body');
+  if(!CSV){panel.style.display='none';return;}
+  panel.style.display='block';body.innerHTML=buildAnalysis();
+}
+function buildAnalysis(){
+  const {e,r:rem,tot,pct:ep}=elapsed();
+  const wk=curWeek();
+  const wkLbl=['','S1 (02–06/Jun)','S2 (09–13/Jun)','S3 (16–20/Jun)','S4 (23–27/Jun)'][wk]||'';
+  const acima=CSV.filter(r=>v(r.ATG_PERFORMANCE)>=100).length;
+  const atgs=CSV.map(r=>v(r.ATG_PERFORMANCE)).filter(x=>x!==null);
+  const media=atgs.length?Math.round(atgs.reduce((a,b)=>a+b,0)/atgs.length):0;
+  const gestao=Math.round((acima/CSV.length)*40);
+  const criticos=CSV.filter(r=>v(r.ATG_PERFORMANCE)<50).map(r=>PLANS[r.NOME]?.nm||r.NOME.split(' ')[0]);
+  const destaque=CSV.filter(r=>v(r.ATG_PERFORMANCE)>=100).map(r=>PLANS[r.NOME]?.nm||r.NOME.split(' ')[0]);
+  const urgencia=acima===0?'crítico e exige atenção máxima':acima<CSV.length*.5?'de alerta — menos da metade do time na meta':acima<CSV.length?'positivo mas ainda há trabalho a fazer':'excelente — time completo na meta!';
+  const msg=`Olá Senhor Guilherme. O momento agora é ${urgencia}. Estamos na ${wkLbl} de junho/2026 com ${ep}% do mês decorrido (${e} de ${tot} dias úteis). A média do HUB está em ${media}% de ATG_PERFORMANCE — `+(acima===0?`nenhum executivo atingiu a meta individual ainda. `:`${acima} executivo${acima>1?'s':''} ${acima>1?'estão':'está'} acima de 100%${destaque.length?' ('+destaque.join(', ')+')':''}. `)+`O pilar Gestão projeta ${gestao}% de 40% possíveis. `+(criticos.length?`Atenção imediata para: ${criticos.join(', ')} — abaixo de 50%. `:'')+`Com ${rem} dias úteis restantes, `+(rem<=5?'o sprint final exige foco total nos ofensores e garantia de PRI de todos os sellers.':rem<=10?'ainda dá tempo de virar o jogo com ações certeiras nos pilares mais defasados.':'há tempo suficiente para recuperação — consistência de rota e acompanhamento diário são fundamentais.');
+  const kpiCols=[{k:'ATG_CONQUISTA',lbl:'Conquista'},{k:'ATG_MAS',lbl:'MAS/Aderência'},{k:'ATG_TPV',lbl:'TPV'},{k:'ATG_PRI_FINAL',lbl:'PRI/Pricing'},{k:'ATG_PERFORMANCE',lbl:'ATG Geral'}];
+  const kpiTblRows=kpiCols.map(col=>{
+    const sorted=[...CSV].filter(r=>v(r[col.k])!==null).sort((a,b)=>(v(b[col.k])||0)-(v(a[col.k])||0));
+    if(!sorted.length)return'';
+    const best=sorted[0],worst=sorted[sorted.length-1];
+    const bNm=PLANS[best.NOME]?.nm||best.NOME.split(' ')[0];
+    const wNm=PLANS[worst.NOME]?.nm||worst.NOME.split(' ')[0];
+    return`<tr><td style="font-weight:700">${col.lbl}</td><td><span class="rank-badge rb-best">🥇 ${bNm}</span> <span style="font-size:10px;color:var(--gn);font-weight:700">${v(best[col.k])}%</span></td><td><span class="rank-badge rb-worst">⚠️ ${wNm}</span> <span style="font-size:10px;color:var(--rd);font-weight:700">${v(worst[col.k])}%</span></td></tr>`;
+  }).join('');
+  const vpCards=CSV.map(row=>{
+    const pl=PLANS[row.NOME];if(!pl)return'';
+    const atg=v(row.ATG_PERFORMANCE)||0;const ps=pesos(pl.tipo);
+    const atgC=v(row.ATG_CONQUISTA)||0,atgM=v(row.ATG_MAS)||0,atgT=v(row.ATG_TPV)||0;
+    const st=stOf(atg);const borderC=st==='meta'?'var(--gn)':st==='verde'?'var(--gnm)':st==='atencao'?'var(--am)':'var(--rd)';
+    const offers=[];
+    if(ps.c>0&&atgC<70)offers.push({tag:'Conquista',txt:'Intensificar prospecção em varejo parcelado (vestuário, construção, eletrônicos) com ticket >R$30k.'});
+    if(atgM<70)offers.push({tag:'MAS/Aderência',txt:'Onboarding de Software PDV, Link de Pagamento e Open Finance nos sellers de M1/M2 que não atingiram R$20k/mês.'});
+    if(atgT<70)offers.push({tag:'TPV',txt:'Ativar parcelamento, apresentar Mercado Crédito e orientar seller a incentivar clientes a parcelar.'});
+    if(atg>=100)offers.push({tag:'Manter ritmo',txt:'Acompanhar aderência M1/M2, ampliar carteira com sellers premium e apoiar colegas.'});
+    if(!offers.length)offers.push({tag:'Em dia',txt:'Continue o ritmo. Foco em aderência e crescer TPV com parcelamento ativo.'});
+    return`<div class="vp-card" style="border-left-color:${borderC}"><h4>${pl.nm}</h4><div class="vp-cargo">${pl.cargo} · <span style="color:${bc(atg)};font-weight:800">${atg}% ATG</span></div>${offers.map(o=>`<span class="vp-tag">${o.tag}</span>`).join('')}<div style="margin-top:7px">${offers.map(o=>`<div class="vp-offer">• ${o.txt}</div>`).join('')}</div></div>`;
+  }).join('');
+  return`<div class="ap-msg">${msg}</div>
+    <div class="ap-section"><h3>🏆 Campeões e Ofensores por KPI</h3><div style="overflow-x:auto"><table class="kpi-rank-tbl"><thead><tr><th>KPI</th><th>Melhor</th><th>Mais Defasado</th></tr></thead><tbody>${kpiTblRows}</tbody></table></div></div>
+    <div class="ap-section"><h3>💡 Proposta de Valor por Executivo</h3><div class="vp-grid">${vpCards}</div></div>`;
+}
+
+/* ══════════════════════════════════════════════════
+   HUB PAGE
+══════════════════════════════════════════════════ */
+function renderHub(){
+  document.getElementById('hub-date').textContent=todayStr();
+  const {e,r:rem,tot,pct:ep}=elapsed();const wk=curWeek();
+  const HT={tpv:6548755,mas:120,conq:114,pix:80,pricing:200000};
+  const tpvR=CSV?CSV.reduce((s,r)=>s+(v(r.TPV_TOTAL)||0),0):0;
+  const masR=CSV?CSV.reduce((s,r)=>s+(v(r.TOTAL_MAS_POND)||0),0):0;
+  const conqR=CSV?CSV.reduce((s,r)=>s+(v(r.QTD_CONQUISTA)||0),0):0;
+  const acima=CSV?CSV.filter(r=>v(r.ATG_PERFORMANCE)>=100).length:0;
+  const gestao=CSV?Math.round((acima/CSV.length)*40):0;
+  const hp=(l,pct,real,meta,unit)=>{const c=bc(pct);const fmt=(n,u)=>u?u+(n>=1000?(n/1000).toFixed(0)+'k':Math.round(n)):(n>=1000?(n/1000).toFixed(0)+'k':Math.round(n));return`<div class="hprog-r"><span class="hprog-l">${l}</span><div class="hprog-b"><div class="hprog-f" style="width:${Math.min(pct,100)}%;background:${c}"></div></div><span class="hprog-p" style="color:${c}">${pct}%</span><span class="hprog-m">${fmt(real,unit)} / ${fmt(meta,unit)}</span></div>`;};
+  const wkInfo=[{s:'S1',d:'02–06/Jun',f:'Diagnóstico Inicial',dir:'Diagnóstico SP08: todos em 1–17% de ATG. Mapear gargalos por exec e definir plano de recuperação.',t:'largada'},{s:'S2',d:'09–13/Jun',f:'Construção de Base',dir:'Revisar conquistas e faturamento dos sellers. Push de onboarding PIX, OPF e Software PDV.',t:'execução'},{s:'S3',d:'16–20/Jun',f:'Correção e Aceleração',dir:'Análise de pace. Intervenção direta nos execs abaixo do ritmo. Push de TPV e MAS.',t:'correção'},{s:'S4',d:'23–27/Jun',f:'Sprint de Fechamento',dir:'Sprint final. Foco em fechar o máximo possível e garantir bônus. Priorizar os mais próximos de 100%.',t:'sprint'}];
+  document.getElementById('hub-vis-area').innerHTML=`<div class="hub-vis">
+    <div class="hv-title">Metas de Junho 2026 — HUB SP08</div>
+    <div class="hv-targets">
+      <div class="hvt"><div class="hvtl">Conquista</div><div class="hvtv">114</div><div class="hvts">sellers c/ Point</div></div>
+      <div class="hvt"><div class="hvtl">MAS / Aderência</div><div class="hvtv">120</div><div class="hvts">>R$20k M1/M2</div></div>
+      <div class="hvt"><div class="hvtl">TPV Meta</div><div class="hvtv">R$6,5M</div><div class="hvts">volume ponderado</div></div>
+      <div class="hvt"><div class="hvtl">Pricing Meta</div><div class="hvtv">R$242k</div><div class="hvts">receita bruta</div></div><div class="hvt"><div class="hvtl">Gestão TL</div><div class="hvtv">40%</div><div class="hvts">todos ≥100%</div></div>
+    </div>
+    <div style="margin-bottom:14px">
+      <div class="hv-title" style="margin-bottom:8px">Progresso Atual do HUB</div>
+      ${CSV?(()=>{const pricR=CSV.reduce((s,r)=>s+(v(r.TPV_PARCELADO_POND)||0)+(v(r.TPV_CREDITO1X_POND)||0)+(v(r.TPV_DEBITO_POND)||0),0);return hp('Conquista',HT.conq>0?Math.round(conqR/HT.conq*100):0,conqR,HT.conq,'')+hp('MAS/Aderência',HT.mas>0?Math.round(masR/HT.mas*100):0,masR,HT.mas,'')+hp('TPV',HT.tpv>0?Math.round(tpvR/HT.tpv*100):0,tpvR,HT.tpv,'R$')+`<div class="hprog-r"><span class="hprog-l">Gestão TL</span><div class="hprog-b"><div class="hprog-f" style="width:${gestao/40*100}%;background:${bc(gestao/40*100)}"></div></div><span class="hprog-p" style="color:${bc(gestao/40*100)}">${gestao}%</span><span class="hprog-m">meta: 40%</span></div>`;})():'<div style="color:#aac4e0;font-size:12px">Carregue o CSV Gerencial para ver o progresso</div>'}
+    </div>
+    <div class="cal">${wkInfo.map((w,i)=>{const isCw=(i+1)===wk;return`<div class="cal-wk ${isCw?'cw':''}"><div class="cal-h ${isCw?'cw':''}">${w.s} ${isCw?'⚡':''}<span>${w.d}</span></div><div class="cal-b"><div class="cal-f">${w.f}</div><div class="cal-d">${w.dir}</div><span class="cal-tag ${isCw?'cw':''}">${w.t}</span></div></div>`;}).join('')}
+    </div>
+  </div>`;
+  renderQInner();
+}
+
+/* ══════════════════════════════════════════════════
+   QUADRO
+══════════════════════════════════════════════════ */
+function toggleQuadro(){qOpen=!qOpen;document.getElementById('q-body').style.display=qOpen?'block':'none';document.getElementById('q-meta').textContent=qOpen?'▲ fechar':'▼ expandir';if(qOpen)renderQInner();}
+function renderQInner(){
+  const wi=Math.max(0,(curWeek()||1)-1);const nomes=Object.keys(PLANS);
+  const maxA=nomes.reduce((mx,n)=>Math.max(mx,(PLANS[n]?.semanas[wi]?.acoes||[]).length),0);
+  let done=0,tot=0,html=`<tr><th>Executivo</th><th>ATG</th><th>Progresso</th>`;
+  for(let i=0;i<maxA;i++)html+=`<th style="text-align:center;min-width:28px">A${i+1}</th>`;
+  html+='</tr>';
+  nomes.forEach(nome=>{
+    const pl=PLANS[nome];if(!pl)return;
+    const row=CSV?CSV.find(r=>r.NOME===nome):null;const atg=row?v(row.ATG_PERFORMANCE):null;
+    const ac=pl.semanas[wi]?.acoes||[];const {d,t}=getWkTodos(nome,wi);done+=d;tot+=t;
+    const prog=t>0?Math.round(d/t*100):0;
+    html+=`<tr><td><b style="font-size:11px">${pl.nm}</b></td><td style="font-weight:800;color:${bc(atg)};font-size:12px">${atg!==null?atg+'%':'—'}</td><td><div style="display:flex;align-items:center;gap:5px"><div style="flex:1;height:5px;background:#eee;border-radius:3px;min-width:40px;overflow:hidden"><div style="height:5px;border-radius:3px;width:${prog}%;background:${bc(prog)}"></div></div><span style="font-size:10px;font-weight:700;color:${bc(prog)}">${d}/${t}</span></div></td>`;
+    for(let ai=0;ai<maxA;ai++){if(ai<ac.length){const chk=getTodo(nome,wi,ai);html+=`<td style="text-align:center"><div class="q-dot ${chk?'done':''}" onclick="toggleTd('${nome}',${wi},${ai})" title="${ac[ai].txt.substring(0,50)}">${chk?'✓':''}</div></td>`;}else html+='<td></td>';}
+    html+='</tr>';
+  });
+  document.getElementById('q-tbl').innerHTML=html;
+  const prog=tot>0?Math.round(done/tot*100):0;
+  document.getElementById('q-meta').textContent=`${qOpen?'▲ fechar':'▼ expandir'} · S${wi+1} · ${done}/${tot} ações (${prog}%)`;
+}
+
+/* ══════════════════════════════════════════════════
+   HISTORY PAGE
+══════════════════════════════════════════════════ */
+function renderHistoryPage(){
+  const hist=loadHist();
+  document.getElementById('hist-cnt').textContent=hist.length+' registro'+(hist.length!==1?'s':'');
+  const sa=document.getElementById('hist-spark-area');
+  if(hist.length>=2){
+    const maxH=Math.max(...hist.map(h=>h.hub),1);
+    sa.innerHTML=`<div style="background:#fff;border-radius:12px;padding:16px;box-shadow:var(--sh);border:2px solid var(--bdr);margin-bottom:14px"><div style="font-size:10px;font-weight:800;color:var(--bl);text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">Evolução da Média do HUB</div><div class="hist-spark">${hist.map(h=>{const ht=Math.max(4,Math.round((h.hub/Math.max(maxH,100))*60));const c=bc(h.hub);return`<div class="hist-bar-w"><span class="hist-val" style="color:${c}">${h.hub}%</span><div class="hist-bar" style="height:${ht}px;background:${c}"></div><span class="hist-date">${h.date.substring(0,5)}</span></div>`;}).join('')}</div></div>`;
+  }else{sa.innerHTML=`<div style="background:#fff;border-radius:12px;padding:20px;text-align:center;color:#aaa;border:2px dashed var(--bdr);margin-bottom:14px">Carregue o CSV Gerencial todos os dias para construir o histórico aqui!</div>`;}
+  if(!hist.length){document.getElementById('hist-tbl').innerHTML='<tr><td style="padding:14px;color:#aaa">Sem histórico ainda.</td></tr>';return;}
+  let html='<thead><tr><th>Executivo</th>';
+  hist.forEach(h=>html+=`<th>${h.date.substring(0,5)}</th>`);
+  html+='<th>Tend.</th></tr></thead><tbody>';
+  Object.keys(PLANS).forEach(nome=>{
+    const pl=PLANS[nome];if(!pl)return;
+    const vals=hist.map(h=>h.ex[nome]?.atg??null);
+    const last=vals.filter(x=>x!==null).slice(-1)[0];const prev=vals.filter(x=>x!==null).slice(-2)[0];
+    const trend=last===undefined?'—':prev===undefined?'→':last>prev?'↑':last<prev?'↓':'→';
+    const tcv=trend==='↑'?'var(--gnm)':trend==='↓'?'var(--rd)':'#aaa';
+    html+=`<tr><td>${pl.nm}</td>`;
+    vals.forEach(a=>html+=`<td style="font-weight:800;color:${bc(a)}">${a!==null?a+'%':'—'}</td>`);
+    html+=`<td style="font-weight:900;font-size:14px;color:${tcv}">${trend}</td></tr>`;
+  });
+  html+='</tbody>';
+  document.getElementById('hist-tbl').innerHTML=html;
+}
+
+/* ══════════════════════════════════════════════════
+   LOCAL STORAGE
+══════════════════════════════════════════════════ */
+function getCult(n){try{return JSON.parse(localStorage.getItem('j_cult_sp08_'+n)||'{}');}catch(e){return{};}}
+function saveCult(n,d){try{localStorage.setItem('j_cult_sp08_'+n,JSON.stringify(d));}catch(e){}}
+function saveHist(rows){
+  try{
+    const k='j_hist_sp08';let h=[];try{h=JSON.parse(localStorage.getItem(k)||'[]');}catch(e){}
+    const now=new Date();const dk=now.toLocaleDateString('pt-BR');
+    const entry={date:dk,ts:now.getTime(),hub:0,ex:{}};
+    rows.forEach(r=>{entry.ex[r.NOME]={atg:v(r.ATG_PERFORMANCE),c:v(r.ATG_CONQUISTA),m:v(r.ATG_MAS),t:v(r.ATG_TPV),pr:v(r.ATG_PRI_FINAL)};});
+    const atgs=rows.map(r=>v(r.ATG_PERFORMANCE)).filter(x=>x!==null);
+    entry.hub=atgs.length?Math.round(atgs.reduce((a,b)=>a+b,0)/atgs.length):0;
+    const ex=h.findIndex(x=>x.date===dk);if(ex>=0)h[ex]=entry;else h.push(entry);
+    h.sort((a,b)=>a.ts-b.ts);if(h.length>30)h=h.slice(-30);
+    localStorage.setItem(k,JSON.stringify(h));
+  }catch(e){}
+}
+function loadHist(){try{return JSON.parse(localStorage.getItem('j_hist_sp08')||'[]');}catch(e){return[];}}
+function saveTodo(n,wi,ai,val){try{localStorage.setItem(`j_td_sp08_${esc(n)}_${wi}_${ai}`,val?'1':'0');}catch(e){}}
+function getTodo(n,wi,ai){try{return localStorage.getItem(`j_td_sp08_${esc(n)}_${wi}_${ai}`)==='1';}catch(e){return false;}}
+function getWkTodos(n,wi){const pl=PLANS[n];if(!pl)return{d:0,t:0};const ac=pl.semanas[wi]?.acoes||[];return{d:ac.filter((_,ai)=>getTodo(n,wi,ai)).length,t:ac.length};}
+function getProf(n){try{return JSON.parse(localStorage.getItem(`j_prf_sp08_${esc(n)}`)||'{}');}catch(e){return{};}}
+function saveProf(n,d){try{localStorage.setItem(`j_prf_sp08_${esc(n)}`,JSON.stringify(d));}catch(e){}}
+
+/* ══════════════════════════════════════════════════
+   INIT
+══════════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded',function(){
+  renderGrid();
+  // Restore saved CSVs
+  try{
+    const sg=localStorage.getItem('j_csv_ger_sp08');
+    if(sg){const rows=parseGerencial(sg);if(rows.length){CSV=rows;document.getElementById('upd').textContent='Dados salvos ✓';document.getElementById('badge-ger').textContent='✓';document.getElementById('badge-ger').classList.add('loaded');document.getElementById('uc-ger').classList.add('loaded');document.getElementById('uc-ger-status').style.display='block';renderSummary();renderGrid();document.getElementById('analysis-panel').style.display='block';renderAnalysis();}}
+  }catch(e){console.warn('Restore ger:',e);}
+  try{
+    const sc=localStorage.getItem('j_csv_cart_sp08');
+    if(sc){const rows=parseCarteira(sc);if(rows.length){CART=rows;document.getElementById('badge-cart').textContent='✓';document.getElementById('badge-cart').classList.add('loaded');document.getElementById('uc-cart').classList.add('loaded');document.getElementById('uc-cart-status').style.display='block';if(CSV)renderGrid();}}
+  }catch(e){console.warn('Restore cart:',e);}
+  if(CSV&&CART)document.getElementById('upload-split').style.display='none';
+});
+
+/* ══════════════════════════════════════════════════
+   DIRECIONAMENTOS — SISTEMA COMPLETO
+══════════════════════════════════════════════════ */
+
+// ── State ──
+let cartView = 'dir';
+let dirExecFilter = 'all';
+let dirExpanded = {};
+
+function setCartView(v, btn) {
+  cartView = v;
+  document.querySelectorAll('.cart-stab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.cart-view').forEach(c => c.style.display = 'none');
+  document.getElementById('cv-' + v).style.display = 'block';
+  if (v === 'dir') renderDirecionamentos();
+  if (v === 'hub') renderHubCart();
+  if (v === 'table') renderCarteiraTable_();
+}
+window.setCartView = setCartView;
+
+// ── Current month key ──
+function curMonthKey() {
+  const d = new Date();
+  return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, '0');
+}
+
+// ── Aggregate sellers for current month ──
+function getSellersCurrentMonth(execFilter) {
+  return getSellersWithHistory(execFilter);
+}
+
+// ── Aggregate sellers with M0/M1/M2 history ──
+function getSellersWithHistory(execFilter) {
+  if (!CART) return [];
+  const mk  = curMonthKey();
+  // Derive M1 and M2 from mk
+  const yr  = parseInt(mk.substring(0,4));
+  const mo  = parseInt(mk.substring(4,6));
+  const mkM1 = String(mo===1?yr-1:yr) + String(mo===1?12:mo-1).padStart(2,'0');
+  const mkM2 = String(mo<=2?yr-1:yr)  + String(mo<=2?mo+10:mo-2).padStart(2,'0');
+
+  const bySeller = {};
+  CART.forEach(r => {
+    if (!r.EXECUTIVO || !r.EXECUTIVO.trim()) return;
+    const exec = r.EXECUTIVO.trim();
+    if (execFilter && execFilter !== 'all' && exec !== execFilter) return;
+    const seller = (r.CLIENTE || r.NOME || '').trim();
+    if (!seller) return;
+    const key = exec + '||' + seller;
+    if (!bySeller[key]) {
+      bySeller[key] = {
+        exec, seller, cust: r.CUST, dtAq: r['DT AQUISICAO'],
+        point:'0', pix:'0', opf:'0', swe:'0', op:'0',
+        ultTrans:'', tpv_m0:0, tpv_m1:0, tpv_m2:0
+      };
+    }
+    const s   = bySeller[key];
+    const tpvVal = parseFloat((r.tpv||'0').replace(',','.')) || 0;
+    if (r.tim_month === mk)  s.tpv_m0 += tpvVal;
+    if (r.tim_month === mkM1) s.tpv_m1 += tpvVal;
+    if (r.tim_month === mkM2) s.tpv_m2 += tpvVal;
+    // Latest ULT TRANSACAO across all months
+    if (!s.ultTrans || (r['ULT TRANSACAO'] && r['ULT TRANSACAO'] > s.ultTrans))
+      s.ultTrans = r['ULT TRANSACAO'] || '';
+    // Flags: set to 1 if ANY row has it (any month)
+    if (r.POINT==='1') s.point='1';
+    if (r.PIX==='1')   s.pix='1';
+    if (r.OPF==='1')   s.opf='1';
+    if (r.SWE==='1')   s.swe='1';
+    if (r.OP_APROVACAO==='1') s.op='1';
+  });
+
+  return Object.values(bySeller).sort((a,b) => b.tpv_m0 - a.tpv_m0);
+}
+
+// ── Build alerts with churn analysis ──
+function buildSellerAlerts(s, isExec3) {
+  const alerts = [];
+  const tpv     = s.tpv_m0;
+  const tpvM1   = s.tpv_m1;
+  const tpvM2   = s.tpv_m2;
+  const daysTrans = daysSince(s.ultTrans);
+  const daysAcq   = daysSince(s.dtAq);
+
+  // ── Churn: queda de M1→M0 ──
+  if (tpvM1 > 0 && tpv < tpvM1) {
+    const drop   = tpvM1 - tpv;
+    const dropPct = Math.round(drop / tpvM1 * 100);
+    const tipo = dropPct >= 50 ? 'critico' : dropPct >= 25 ? 'atencao' : 'info';
+    alerts.push({
+      tipo, ico: dropPct>=50?'📉':'⬇️',
+      motivo: `Volume <b>caiu ${dropPct}%</b>: era <b>${fK(tpvM1)}</b> (mês ant.) → agora <b>${fK(tpv)}</b> (−${fK(drop)})`,
+      acao: dropPct>=50
+        ? 'Visitar hoje. Queda grave — identificar motivo: maquininha, concorrência ou mudança de negócio.'
+        : 'Verificar na próxima visita o que causou a queda e propor ação de recuperação de volume.',
+      msgKey:'churn', dropPct, drop
+    });
+  }
+  // ── Tendência de queda M2→M1→M0 ──
+  if (tpvM2 > 0 && tpvM1 > 0 && tpvM1 < tpvM2 && tpv < tpvM1) {
+    const dropTotal = Math.round((tpvM2 - tpv) / tpvM2 * 100);
+    alerts.push({
+      tipo: 'critico', ico: '📊',
+      motivo: `Tendência de queda por <b>3 meses</b>: ${fK(tpvM2)} → ${fK(tpvM1)} → ${fK(tpv)} (−${dropTotal}% total)`,
+      acao: 'Risco alto de perda definitiva. Visitar com plano de reengajamento: novo produto, Mercado Crédito ou parcelamento.',
+      msgKey:'trend_queda', dropTotal
+    });
+  }
+  // ── Sem transação há >2 dias ──
+  if (daysTrans !== null && daysTrans > 2 && tpv > 0) {
+    const urgente = daysTrans > 7;
+    alerts.push({
+      tipo: urgente ? 'critico' : 'atencao', ico: urgente ? '🚨' : '⏰',
+      motivo: `Última transação há <b>${daysTrans} dias</b>${tpvM1>0?' (faturava '+fK(tpvM1)+'/mês)':''}`,
+      acao: urgente
+        ? 'Visita emergencial hoje. Seller inativo há mais de 1 semana — risco de churn confirmado.'
+        : 'Visitar o seller e verificar se a maquininha está sendo usada.',
+      msgKey:'sem_trans', daysTrans
+    });
+  }
+  // ── Sem faturamento no mês atual ──
+  if (tpv === 0) {
+    const jaFaturou = tpvM1 > 0 || tpvM2 > 0;
+    alerts.push({
+      tipo: 'critico', ico: '⛔',
+      motivo: jaFaturou
+        ? `Seller <b>sem faturamento</b> em junho — faturava ${fK(tpvM1||tpvM2)} no mês anterior`
+        : 'Seller <b>sem faturamento</b> — não pontua no MAS',
+      acao: jaFaturou
+        ? 'Visita urgente. Seller que parou de transacionar — investigar e reativar.'
+        : 'Verificar ativação da maquininha e orientar o seller a usar.',
+      msgKey:'sem_fat'
+    });
+  }
+  // ── TPV ≥20k SEM OPF (ALERTA MÁXIMO) ──
+  if (tpv >= 20000 && s.opf !== '1') {
+    alerts.push({
+      tipo: 'critico', ico: '💥',
+      motivo: `<b>R$${(tpv/1000).toFixed(0)}k</b> de TPV e <b>SEM Open Finance</b> — perde +0,5pt no MAS`,
+      acao: 'Cadastrar Open Finance é prioridade máxima. Perdendo pontuação de MAS a cada dia.',
+      msgKey:'opf_urgente'
+    });
+  }
+  // ── Novo seller (≤1 dia) SEM PIX ──
+  if (daysAcq !== null && daysAcq <= 1 && s.pix !== '1') {
+    alerts.push({
+      tipo: 'critico', ico: '🔑',
+      motivo: `Seller novo (${daysAcq===0?'adquirido hoje':'adquirido ontem'}) <b>SEM chave PIX</b>`,
+      acao: 'Cadastrar chave PIX imediatamente. Impacta ATG_PIX e é requisito básico.',
+      msgKey:'pix_novo'
+    });
+  }
+  // ── Exec 3: seller <50k ──
+  if (isExec3 && tpv > 0 && tpv < 50000) {
+    alerts.push({
+      tipo: 'atencao', ico: '🎯',
+      motivo: `Exec 3 (Sniper): <b>${fK(tpv)}</b> — abaixo do mínimo de R$50k`,
+      acao: 'Avaliar potencial de crescimento. Se não atingir R$50k, focar em prospects de maior volume.',
+      msgKey:'exec3_baixo'
+    });
+  }
+  // ── PIX = 0 ──
+  if (s.pix !== '1' && !(daysAcq !== null && daysAcq <= 1)) {
+    alerts.push({
+      tipo: 'atencao', ico: '📲',
+      motivo: 'Seller <b>sem chave PIX</b> cadastrada',
+      acao: 'Cadastrar PIX no próximo contato — aumenta volume e pontua no ATG_PIX.',
+      msgKey:'sem_pix'
+    });
+  }
+  // ── SWE = 0 com TPV ≥10k ──
+  if (s.swe !== '1' && tpv >= 10000) {
+    alerts.push({
+      tipo: 'atencao', ico: '💻',
+      motivo: 'Seller sem <b>Software PDV</b> — perde +0,5pt no MAS',
+      acao: 'Ativar Software PDV. Com TPV acima de R$10k é gratuito.',
+      msgKey:'sem_swe'
+    });
+  }
+  // ── OPF = 0 com TPV <20k (preventivo) ──
+  if (s.opf !== '1' && tpv > 0 && tpv < 20000) {
+    alerts.push({
+      tipo: 'info', ico: '📊',
+      motivo: 'Sem <b>Open Finance</b> — quando atingir R$20k vai gerar +0,5pt no MAS',
+      acao: 'Cadastrar OPF preventivamente para já estar preparado.',
+      msgKey:'opf_prev'
+    });
+  }
+  // ── OP = 0 ──
+  if (s.op !== '1' && tpv > 0) {
+    alerts.push({
+      tipo: 'info', ico: '🌐',
+      motivo: 'Online Payments <b>não aprovado</b>',
+      acao: 'Verificar elegibilidade e solicitar aprovação.',
+      msgKey:'sem_op'
+    });
+  }
+  return alerts;
+}
+
+// ── Mensagem consolidada por EXECUTIVO (visão individual) ──
+function genMsgExecConsolidado(execNm, sellers) {
+  const hoje = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  const firstNm = execNm.split(' ')[0];
+  let msg = `Olá, ${firstNm}! 👋\n`;
+  msg += `Direcionamentos de carteira — ${hoje}\n`;
+  msg += '─'.repeat(36) + '\n\n';
+
+  // Visitas urgentes
+  const urgentes = sellers.filter(s => {
+    const al = buildSellerAlerts(s, s.exec==='CAMILA PALMEIRA HIPOLITO');
+    return al.some(a => a.tipo==='critico');
+  });
+  if (urgentes.length) {
+    msg += `🚨 *VISITAS URGENTES (${urgentes.length} sellers):*\n`;
+    urgentes.forEach(s => {
+      const al = buildSellerAlerts(s, false);
+      const crits = al.filter(a => a.tipo==='critico');
+      msg += `\n📍 *${s.seller.trim()}*\n`;
+      if (s.tpv_m0 > 0) msg += `   TPV atual: ${fK(s.tpv_m0)}`;
+      if (s.tpv_m1 > 0 && s.tpv_m1 !== s.tpv_m0) msg += ` (era ${fK(s.tpv_m1)})`;
+      msg += '\n';
+      crits.forEach(a => {
+        const txt = a.motivo.replace(/<b>/g,'').replace(/<\/b>/g,'');
+        msg += `   ⚠️ ${txt}\n`;
+        msg += `   → ${a.acao}\n`;
+      });
+    });
+    msg += '\n';
+  }
+
+  // Churn risk
+  const churns = sellers.filter(s => {
+    const al = buildSellerAlerts(s, false);
+    return al.some(a => a.msgKey==='churn'||a.msgKey==='trend_queda'||a.msgKey==='sem_trans');
+  });
+  if (churns.length) {
+    msg += `📉 *RISCO DE CHURN (${churns.length} sellers):*\n`;
+    churns.slice(0,5).forEach(s => {
+      const al = buildSellerAlerts(s, false);
+      const ca = al.find(a=>a.msgKey==='trend_queda')||al.find(a=>a.msgKey==='churn')||al.find(a=>a.msgKey==='sem_trans');
+      if (!ca) return;
+      const txt = ca.motivo.replace(/<b>/g,'').replace(/<\/b>/g,'');
+      msg += `• *${s.seller.trim()}*: ${txt}\n`;
+    });
+    msg += '\n';
+  }
+
+  // OPF urgente
+  const opfUrg = sellers.filter(s => s.tpv_m0>=20000 && s.opf!=='1');
+  if (opfUrg.length) {
+    msg += `💥 *OPF URGENTE — sellers ≥R$20k sem Open Finance:*\n`;
+    opfUrg.forEach(s => msg += `• *${s.seller.trim()}* (${fK(s.tpv_m0)}) — cadastrar hoje!\n`);
+    msg += '\n';
+  }
+
+  // Produtos faltando (resumo)
+  const semPix = sellers.filter(s=>s.pix!=='1').length;
+  const semSwe = sellers.filter(s=>s.swe!=='1'&&s.tpv_m0>=10000).length;
+  if (semPix>0||semSwe>0) {
+    msg += `📋 *Produtos faltando na carteira:*\n`;
+    if (semPix>0) msg += `• ${semPix} seller${semPix>1?'s':''} sem chave PIX\n`;
+    if (semSwe>0) msg += `• ${semSwe} seller${semSwe>1?'s':''} com TPV≥10k sem Software PDV\n`;
+    msg += '\n';
+  }
+
+  msg += `Qualquer dúvida chama! 🚀\nTL SP08`;
+  return msg;
+}
+
+// ── Mensagem consolidada HUB (visão do líder) ──
+function genMsgHubConsolidado(allExecsData) {
+  const hoje = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  let msg = `📊 *BRIEFING DE CARTEIRA — SP08*\n${hoje}\n${'─'.repeat(36)}\n\n`;
+
+  let totalUrgentes=0, totalChurn=0, totalOPFUrg=0, totalSemFat=0;
+  allExecsData.forEach(({execNm, sellers}) => {
+    const urgentes = sellers.filter(s=>{
+      const al=buildSellerAlerts(s,s.exec==='CAMILA PALMEIRA HIPOLITO');
+      return al.some(a=>a.tipo==='critico');
+    });
+    const churns = sellers.filter(s=>{
+      const al=buildSellerAlerts(s,false);
+      return al.some(a=>a.msgKey==='churn'&&a.dropPct>=25);
+    });
+    const opfUrg = sellers.filter(s=>s.tpv_m0>=20000&&s.opf!=='1');
+    const semFat = sellers.filter(s=>s.tpv_m0===0);
+    totalUrgentes+=urgentes.length; totalChurn+=churns.length;
+    totalOPFUrg+=opfUrg.length; totalSemFat+=semFat.length;
+
+    if (!urgentes.length && !churns.length && !opfUrg.length) return;
+    msg += `👤 *${execNm.split(' ')[0]} ${execNm.split(' ')[1]||''}*\n`;
+    if (semFat.length) msg+=`  ⛔ ${semFat.length} seller${semFat.length>1?'s':''} sem faturamento\n`;
+    if (urgentes.length) msg+=`  🚨 ${urgentes.length} com alertas críticos\n`;
+    if (churns.length) {
+      msg+=`  📉 Churn: `;
+      msg+=churns.slice(0,3).map(s=>{
+        const al=buildSellerAlerts(s,false);
+        const ca=al.find(a=>a.msgKey==='churn');
+        return ca?`${s.seller.trim().split(' ')[0]} −${ca.dropPct}%`:'';
+      }).filter(Boolean).join(', ')+'\n';
+    }
+    if (opfUrg.length) msg+=`  💥 ${opfUrg.length} seller${opfUrg.length>1?'s':''} ≥20k sem OPF\n`;
+    msg+='\n';
+  });
+
+  msg += `─`.repeat(36)+'\n';
+  msg += `📌 *RESUMO HUB:*\n`;
+  msg += `🚨 Críticos: ${totalUrgentes} | 📉 Churn: ${totalChurn} | 💥 OPF urg: ${totalOPFUrg} | ⛔ Sem fat: ${totalSemFat}\n`;
+  msg += '\nTL SP08 🚀';
+  return msg;
+}
+
+// ── Generate WhatsApp message (individual seller) ──
+function genDirMsg(s, alerts, execNm) {
+  const hoje = new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+  const firstNm = execNm ? execNm.split(' ')[0] : 'Executivo';
+  const sellerNm = s.seller.trim();
+  const crits = alerts.filter(a=>a.tipo==='critico');
+  const atens = alerts.filter(a=>a.tipo==='atencao');
+
+  let body = `Olá, ${firstNm}! 👋\nDirecionamento — ${hoje}\n\n`;
+  body += `📍 *${sellerNm}*\n`;
+  if (s.tpv_m0>0)  body+=`   TPV atual (M0): *${fK(s.tpv_m0)}*\n`;
+  if (s.tpv_m1>0)  body+=`   TPV M1 (mês ant.): ${fK(s.tpv_m1)}`;
+  if (s.tpv_m1>0&&s.tpv_m0<s.tpv_m1) {
+    const d=Math.round((s.tpv_m1-s.tpv_m0)/s.tpv_m1*100);
+    body+=` ⬇️ −${d}%`;
+  }
+  if (s.tpv_m1>0) body+='\n';
+  if (s.tpv_m2>0)  body+=`   TPV M2: ${fK(s.tpv_m2)}\n`;
+  if (s.ultTrans)  body+=`   Última transação: ${s.ultTrans}\n`;
+  body+='\n';
+
+  if (crits.length) {
+    body+=`🚨 *CRÍTICO:*\n`;
+    crits.forEach(a=>{
+      const txt=a.motivo.replace(/<b>/g,'*').replace(/<\/b>/g,'*');
+      body+=`• ${txt}\n  → ${a.acao}\n`;
+    });
+    body+='\n';
+  }
+  if (atens.length) {
+    body+=`⚠️ *Atenção:*\n`;
+    atens.forEach(a=>{
+      const txt=a.motivo.replace(/<b>/g,'').replace(/<\/b>/g,'');
+      body+=`• ${txt} → ${a.acao}\n`;
+    });
+    body+='\n';
+  }
+  body+=`Qualquer dúvida chama! 🚀\nTL SP08`;
+  return body;
+}
+
+
+// ── localStorage ──
+function getDirKey(exec, seller, dt) {
+  return 'j_dir_' + esc(exec) + '_' + esc(seller) + '_' + dt;
+}
+function getDirStatus(exec, seller) {
+  const dt = new Date().toLocaleDateString('pt-BR');
+  try { return localStorage.getItem(getDirKey(exec, seller, dt)) || ''; } catch { return ''; }
+}
+function setDirStatus(exec, seller, status) {
+  const dt = new Date().toLocaleDateString('pt-BR');
+  try { localStorage.setItem(getDirKey(exec, seller, dt), status); } catch {}
+  renderDirecionamentos();
+}
+window.setDirStatus = setDirStatus;
+
+function toggleDirCard(id) {
+  dirExpanded[id] = !dirExpanded[id];
+  const body = document.getElementById('dirb_' + id);
+  if (body) body.classList.toggle('open', !!dirExpanded[id]);
+  const ico = document.getElementById('dirico_' + id);
+  if (ico) ico.textContent = dirExpanded[id] ? '▲' : '▼';
+}
+window.toggleDirCard = toggleDirCard;
+
+// ── Days since a date string ──
+function daysSince(dateStr) {
+  if (!dateStr || dateStr === '-' || dateStr === '') return null;
+  try {
+    const d = new Date(dateStr);
+    if (isNaN(d.getTime())) return null;
+    return Math.floor((Date.now() - d.getTime()) / 86400000);
+  } catch { return null; }
+}
+
+// ── Most recent acquisition date per exec (current month) ──
+function getMostRecentAcqByExec() {
+  if (!CART) return {};
+  const mk = curMonthKey();
+  const rows = CART.filter(r => r.tim_month === mk && r.EXECUTIVO && r['DT AQUISICAO']);
+  const byExec = {};
+  rows.forEach(r => {
+    const exec = r.EXECUTIVO.trim();
+    if (!byExec[exec] || r['DT AQUISICAO'] > byExec[exec]) {
+      byExec[exec] = r['DT AQUISICAO'];
+    }
+  });
+  return byExec;
+}
+
+// ── Helper: build a styled message box HTML string ──
+function buildMsgBox(title, bg, msg) {
+  // Store message in a data attribute to avoid encodeURIComponent issues in onclick
+  const safeId = 'msgbox_' + Math.random().toString(36).slice(2,8);
+  // We'll use a data store pattern via a closure captured in window._msgStore
+  if (!window._msgStore) window._msgStore = {};
+  window._msgStore[safeId] = msg;
+  return `<div style="background:${bg};border-radius:12px;padding:16px 18px;margin-bottom:14px">
+    <div style="font-size:9px;font-weight:800;color:#7fa8d4;text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px">${title}</div>
+    <pre style="font-size:11px;color:#cce0f7;line-height:1.8;white-space:pre-wrap;margin-bottom:12px;font-family:inherit">${msg.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="msg-btn mb-bl" onclick="copyMsgStore('${safeId}')">📋 Copiar</button>
+      <button class="msg-btn mb-wa" onclick="waMsgStore('${safeId}')">📱 WhatsApp</button>
+    </div>
+  </div>`;
+}
+function copyMsgStore(id) {
+  const msg = window._msgStore && window._msgStore[id];
+  if (!msg) return;
+  navigator.clipboard?.writeText(msg).then(()=>toast('Copiado!',true)).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=msg;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);toast('Copiado!',true);
+  });
+}
+function waMsgStore(id) {
+  const msg = window._msgStore && window._msgStore[id];
+  if (!msg) return;
+  window.open('https://wa.me/?text=' + encodeURIComponent(msg), '_blank');
+}
+window.copyMsgStore = copyMsgStore;
+window.waMsgStore = waMsgStore;
+
+// ── RENDER DIRECIONAMENTOS ──
+function renderDirecionamentos() {
+  if (!CART) {
+    document.getElementById('dir-list').innerHTML =
+      '<div style="padding:30px;text-align:center;color:#aaa;background:#fff;border-radius:12px;border:2px dashed var(--bdr)">📂 Carregue o CSV Carteira para gerar os direcionamentos do dia</div>';
+    document.getElementById('dir-hub-strip').innerHTML = '';
+    return;
+  }
+
+  const pf = document.getElementById('dir-prio-filter')?.value || 'all';
+  const mk = curMonthKey();
+
+  // Build per-exec filter buttons
+  const allExecs = [...new Set(CART.filter(r => r.tim_month === mk && r.EXECUTIVO).map(r => r.EXECUTIVO.trim()))];
+  const filterEl = document.getElementById('dir-exec-filter');
+  if (filterEl) {
+    filterEl.innerHTML = `<button class="cf-btn ${dirExecFilter === 'all' ? 'active' : ''}" onclick="setDirExec('all',this)">Todos</button>` +
+      allExecs.map(e => {
+        const pl = Object.values(PLANS).find(p => e === Object.keys(PLANS).find(k => k === e || p.nm.split(' ')[0].toUpperCase() === e.split(' ')[0]));
+        const nm = Object.values(PLANS).find((p, i) => Object.keys(PLANS)[i] === e)?.nm || e.split(' ')[0];
+        return `<button class="cf-btn ${dirExecFilter === e ? 'active' : ''}" onclick="setDirExec('${e}',this)">${nm.split(' ')[0]}</button>`;
+      }).join('');
+  }
+
+  const sellers = getSellersCurrentMonth(dirExecFilter === 'all' ? null : dirExecFilter);
+  const lastAcq = getMostRecentAcqByExec();
+
+  // Build alert items
+  const items = [];
+  sellers.forEach(s => {
+    const isExec3 = s.exec === 'CAMILA PALMEIRA HIPOLITO';
+    const alerts = buildSellerAlerts(s, isExec3);
+    if (!alerts.length) return;
+    const topTipo = alerts.some(a => a.tipo === 'critico') ? 'critico' : alerts.some(a => a.tipo === 'atencao') ? 'atencao' : 'info';
+    if (pf !== 'all' && topTipo !== pf) return;
+    const status = getDirStatus(s.exec, s.seller);
+    items.push({ s, alerts, topTipo, status });
+  });
+
+  // Exec sem conquista há >2 dias
+  const noConqBanners = [];
+  Object.entries(lastAcq).forEach(([exec, lastDate]) => {
+    if (dirExecFilter !== 'all' && exec !== dirExecFilter) return;
+    const days = daysSince(lastDate);
+    if (days !== null && days > 2) {
+      const pl = Object.values(PLANS).find((p, i) => Object.keys(PLANS)[i] === exec);
+      const nm = pl ? pl.nm : exec.split(' ')[0];
+      noConqBanners.push({ exec, nm, days });
+    }
+  });
+
+  // Exec 3 alert — check ratio of ≥50k sellers
+  let exec3Alert = '';
+  const exec3 = 'CAMILA PALMEIRA HIPOLITO';
+  if (dirExecFilter === 'all' || dirExecFilter === exec3) {
+    const exec3Sellers = sellers.filter(s => s.exec === exec3 && s.tpv > 0);
+    const exec3High = exec3Sellers.filter(s => s.tpv >= 50000);
+    if (exec3Sellers.length > 0 && exec3High.length < exec3Sellers.length * 0.5) {
+      exec3Alert = `<div class="no-conq-banner" style="background:linear-gradient(135deg,#4a0080,#6a1b9a);margin-bottom:8px">
+        <div class="ncb-ico">🎯</div>
+        <div class="ncb-txt"><b>Camila (Exec 3 — Sniper):</b> apenas ${exec3High.length} de ${exec3Sellers.length} sellers com TPV ≥ R$50k. Meta: carteira com ≥50% dos sellers acima de R$50k/mês. Intensificar prospecção em targets premium.</div>
+      </div>`;
+    }
+  }
+
+  // Hub summary strip
+  const execSummary = {};
+  items.forEach(it => {
+    const e = it.s.exec;
+    if (!execSummary[e]) execSummary[e] = { critico: 0, atencao: 0, info: 0, done: 0 };
+    execSummary[e][it.topTipo]++;
+    if (it.status === 'sim') execSummary[e].done++;
+  });
+
+  const stripHtml = Object.entries(execSummary).map(([exec, cnt]) => {
+    const pl = Object.values(PLANS).find((p, i) => Object.keys(PLANS)[i] === exec);
+    const nm = pl ? pl.nm : exec.split(' ')[0];
+    const total = cnt.critico + cnt.atencao + cnt.info;
+    return `<div class="dir-hub-card" onclick="setDirExec('${exec}', document.querySelector('.cf-btn.active'))">
+      <div class="dhc-name">${nm}</div>
+      <div class="dhc-badges">
+        ${cnt.critico > 0 ? `<span class="dhc-badge dhb-critico">🔴 ${cnt.critico}</span>` : ''}
+        ${cnt.atencao > 0 ? `<span class="dhc-badge dhb-atencao">🟡 ${cnt.atencao}</span>` : ''}
+        ${cnt.done > 0 ? `<span class="dhc-badge dhb-ok">✅ ${cnt.done}</span>` : ''}
+        <span style="font-size:10px;color:#888;padding:3px 8px">${cnt.done}/${total} feitos</span>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('dir-hub-strip').innerHTML =
+    (noConqBanners.map(b => `<div class="no-conq-banner"><div class="ncb-ico">⚠️</div><div class="ncb-txt"><b>${b.nm}</b> está há <b>${b.days} dias</b> sem colocar cliente novo na carteira! Cobrar conquista hoje.</div></div>`).join('')) +
+    exec3Alert +
+    (Object.keys(execSummary).length > 1 && dirExecFilter === 'all' ?
+      `<div style="background:#fff;border-radius:10px;border:2px solid var(--bdr);padding:12px 14px;margin-bottom:12px">
+        <div style="font-size:9px;font-weight:800;color:#aaa;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px">Resumo por Executivo</div>
+        ${stripHtml}
+      </div>` : '');
+
+  // Progress
+  const total = items.length;
+  const done = items.filter(i => i.status === 'sim').length;
+  const prog = document.getElementById('dir-progress');
+  if (prog) prog.textContent = `${done}/${total} atendidos`;
+
+  // Date label
+  const lbl = document.getElementById('dir-date-lbl');
+  if (lbl) lbl.textContent = `${items.length} direcionamentos ativos · ${new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', year: 'numeric' })}`;
+
+  // Sort: critico primeiro, depois por atendimento
+  items.sort((a, b) => {
+    if (a.status === 'sim' && b.status !== 'sim') return 1;
+    if (a.status !== 'sim' && b.status === 'sim') return -1;
+    const ord = { critico: 0, atencao: 1, info: 2 };
+    return (ord[a.topTipo] || 0) - (ord[b.topTipo] || 0);
+  });
+
+  if (!items.length) {
+    document.getElementById('dir-list').innerHTML =
+      `<div style="padding:24px;text-align:center;background:var(--gnbg);border-radius:12px;border:2px solid var(--gnm)">
+        <div style="font-size:32px;margin-bottom:8px">✅</div>
+        <div style="font-size:14px;font-weight:800;color:var(--gn)">Todos os sellers em dia!</div>
+        <div style="font-size:12px;color:var(--gnm);margin-top:4px">Nenhum direcionamento pendente para o filtro atual.</div>
+      </div>`;
+    return;
+  }
+
+  // ── Consolidated message block — rendered into dedicated div ──
+  const msgBlockEl = document.getElementById('dir-msg-block');
+  if (msgBlockEl) {
+    if (dirExecFilter !== 'all') {
+      // Individual exec message
+      const plExec = Object.values(PLANS).find((p,i) => Object.keys(PLANS)[i] === dirExecFilter);
+      const execNmMsg = plExec ? plExec.nm : dirExecFilter.split(' ').slice(0,2).join(' ');
+      const execSellers = getSellersWithHistory(dirExecFilter);
+      const consolidadoMsg = genMsgExecConsolidado(execNmMsg, execSellers);
+      msgBlockEl.innerHTML = buildMsgBox(
+        '📋 Mensagem Consolidada para ' + execNmMsg,
+        'var(--bl)',
+        consolidadoMsg
+      );
+    } else {
+      // HUB briefing
+      const allExecsForMsg = [...new Set((CART||[]).filter(r=>r.tim_month===mk&&r.EXECUTIVO).map(r=>r.EXECUTIVO.trim()))];
+      const allExecsData = allExecsForMsg.map(exec => {
+        const plE = Object.values(PLANS).find((p,i)=>Object.keys(PLANS)[i]===exec);
+        return { execNm: plE?plE.nm:exec.split(' ')[0], sellers: getSellersWithHistory(exec) };
+      });
+      const hubMsg = genMsgHubConsolidado(allExecsData);
+      msgBlockEl.innerHTML = buildMsgBox(
+        '📊 Briefing de Carteira — HUB SP08',
+        'linear-gradient(135deg,#041f40,#0d5cad)',
+        hubMsg
+      );
+    }
+  }
+
+  document.getElementById('dir-list').innerHTML = items.map((it, idx) => {
+    const { s, alerts, topTipo, status } = it;
+    const isDone = status === 'sim';
+    const isNao = status === 'nao';
+    const id = esc(s.exec) + '_' + esc(s.seller);
+    const pl = Object.values(PLANS).find((p, i) => Object.keys(PLANS)[i] === s.exec);
+    const execNm = pl ? pl.nm : s.exec.split(' ')[0];
+    const topIco = topTipo === 'critico' ? '🔴' : topTipo === 'atencao' ? '🟡' : '🔵';
+
+    const flagsHtml = [
+      ['PT', s.point], ['PIX', s.pix], ['OPF', s.opf], ['SWE', s.swe], ['OP', s.op]
+    ].map(([lbl, val]) =>
+      `<span class="dir-flag ${val === '1' ? 'df-ok' : 'df-warn'}">${val === '1' ? '✓' : '✗'} ${lbl}</span>`
+    ).join('');
+
+    const motivosHtml = alerts.map(a =>
+      `<div class="dir-motivo dm-${a.tipo}"><span class="dm-ico">${a.ico}</span><div class="dm-txt">${a.motivo}<br><span style="opacity:.8">→ ${a.acao}</span></div></div>`
+    ).join('');
+
+    const msg = genDirMsg(s, alerts, execNm);
+    const msgEncoded = encodeURIComponent(msg);
+
+    // TPV trend indicator
+    const tpvTrend = s.tpv_m1>0 ? (s.tpv_m0<s.tpv_m1 ? `⬇️ ${fK(s.tpv_m0)} (era ${fK(s.tpv_m1)})` : `⬆️ ${fK(s.tpv_m0)} (era ${fK(s.tpv_m1)})`) : (s.tpv_m0>0?fK(s.tpv_m0):'Sem fat.');
+    return `<div class="dir-card dc-${isDone ? 'done' : topTipo}" id="dirc_${id}">
+      <div class="dir-head" onclick="toggleDirCard('${id}')">
+        <span class="dir-prio dp-${isDone ? 'done' : topTipo}">${isDone ? '✅ Atendido' : topIco + ' ' + { critico: 'Crítico', atencao: 'Atenção', info: 'Info' }[topTipo]}</span>
+        <div class="dir-seller">
+          <div class="dir-seller-name">${s.seller}</div>
+          <div class="dir-seller-exec">${execNm} · ${tpvTrend} · ${s.ultTrans ? 'Trans: '+s.ultTrans : 'Sem transação'}</div>
+        </div>
+        <div class="dir-atd">
+          <button class="atd-btn atd-sim ${status === 'sim' ? 'sel' : ''}" onclick="event.stopPropagation();setDirStatus('${s.exec}','${s.seller}','sim')">✅ Realizado</button>
+          <button class="atd-btn atd-nao ${status === 'nao' ? 'sel' : ''}" onclick="event.stopPropagation();setDirStatus('${s.exec}','${s.seller}','nao')">❌ Não realizado</button>
+        </div>
+        <span id="dirico_${id}" style="color:#aaa;font-size:12px;margin-left:4px">${dirExpanded[id] ? '▲' : '▼'}</span>
+      </div>
+      <div class="dir-body ${dirExpanded[id] ? 'open' : ''}" id="dirb_${id}">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;text-align:center">
+          <div style="background:var(--g2);border-radius:7px;padding:7px;border:1px solid var(--bdr)"><div style="font-size:9px;font-weight:800;color:#aaa;margin-bottom:2px">M0 (jun)</div><div style="font-size:13px;font-weight:900;color:${bc(s.tpv_m0>=20000?100:s.tpv_m0>0?50:0)}">${s.tpv_m0>0?fK(s.tpv_m0):'—'}</div></div>
+          <div style="background:var(--g2);border-radius:7px;padding:7px;border:1px solid var(--bdr)"><div style="font-size:9px;font-weight:800;color:#aaa;margin-bottom:2px">M1 (mai)</div><div style="font-size:13px;font-weight:900;color:#555">${s.tpv_m1>0?fK(s.tpv_m1):'—'}</div></div>
+          <div style="background:var(--g2);border-radius:7px;padding:7px;border:1px solid var(--bdr)"><div style="font-size:9px;font-weight:800;color:#aaa;margin-bottom:2px">M2 (abr)</div><div style="font-size:13px;font-weight:900;color:#aaa">${s.tpv_m2>0?fK(s.tpv_m2):'—'}</div></div>
+        </div>
+        <div class="dir-flags">${flagsHtml}</div>
+        <div class="dir-motivos">${motivosHtml}</div>
+        <div class="dir-msg-box">
+          <div class="dir-msg-lbl">💬 Mensagem gerada — copiar e enviar pelo WhatsApp</div>
+          <div class="dir-msg-txt">${msg.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+          <div class="dir-msg-acts">
+            <button class="msg-btn mb-bl" onclick="navigator.clipboard?.writeText(decodeURIComponent('${msgEncoded}')).then(()=>toast('Copiado!',true))">📋 Copiar</button>
+            <button class="msg-btn mb-wa" onclick="window.open('https://wa.me/?text=${msgEncoded}','_blank')">📱 WhatsApp</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+window.renderDirecionamentos = renderDirecionamentos;
+
+function setDirExec(exec, btn) {
+  dirExecFilter = exec;
+  renderDirecionamentos();
+}
+window.setDirExec = setDirExec;
+
+// ── HUB Cart Grid ──
+function renderHubCart() {
+  if (!CART) {
+    document.getElementById('hub-cart-grid').innerHTML =
+      '<div style="padding:20px;text-align:center;color:#aaa">Carregue o CSV Carteira</div>';
+    return;
+  }
+  const mk = curMonthKey();
+  const allExecs = [...new Set(CART.filter(r => r.tim_month === mk && r.EXECUTIVO).map(r => r.EXECUTIVO.trim()))];
+
+  // Global alerts for cart-alerts div
+  const { alertas } = getAllCarteira();
+  document.getElementById('cart-alerts').innerHTML = alertas.map(a =>
+    `<div class="alert-banner ${a.tipo === 'crit' ? 'ab-crit' : 'ab-warn'}" style="margin-bottom:8px">
+      <span class="ab-icon">${a.tipo === 'crit' ? '🚨' : '⚠️'}</span>
+      <span class="ab-txt">${a.msg}</span>
+    </div>`).join('');
+
+  // Hub consolidated message
+  const allExecsData2 = allExecs.map(exec=>{
+    const pl=Object.values(PLANS).find((p,i)=>Object.keys(PLANS)[i]===exec);
+    return {execNm:pl?pl.nm:exec.split(' ')[0], sellers:getSellersWithHistory(exec)};
+  });
+  const hubMsgH = genMsgHubConsolidado(allExecsData2);
+  const encHubH = encodeURIComponent(hubMsgH);
+  const hubMsgBox = `<div style="background:linear-gradient(135deg,#041f40,#0d5cad);border-radius:12px;padding:14px 16px;margin-bottom:14px">
+    <div style="font-size:9px;font-weight:800;color:#7fa8d4;text-transform:uppercase;letter-spacing:.8px;margin-bottom:8px">📊 Briefing de Carteira — HUB SP08</div>
+    <pre style="font-size:11px;color:#cce0f7;line-height:1.7;white-space:pre-wrap;margin-bottom:10px">${hubMsgH.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</pre>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="msg-btn mb-bl" onclick="navigator.clipboard?.writeText(decodeURIComponent('${encHubH}')).then(()=>toast('Copiado!',true))">📋 Copiar</button>
+      <button class="msg-btn mb-wa" onclick="window.open('https://wa.me/?text=${encHubH}','_blank')">📱 WhatsApp</button>
+    </div>
+  </div>`;
+  const hubGridEl = document.getElementById('hub-cart-grid');
+  hubGridEl.innerHTML = hubMsgBox;
+  hubGridEl.insertAdjacentHTML('beforeend', allExecs.map(exec => {
+    const pl = Object.values(PLANS).find((p, i) => Object.keys(PLANS)[i] === exec);
+    const nm = pl ? pl.nm : exec.split(' ')[0];
+    const sellers = getSellersForMonth(mk, exec);
+    const sem = sellers.filter(s => s.tpv === 0).length;
+    const abaixo = sellers.filter(s => s.tpv > 0 && s.tpv < 20000).length;
+    const ok = sellers.filter(s => s.tpv >= 20000).length;
+    const semOPF = sellers.filter(s => s.opf !== '1' && s.tpv >= 20000).length;
+    const semPIX = sellers.filter(s => s.pix !== '1').length;
+    const tpvTotal = sellers.reduce((a, b) => a + b.tpv, 0);
+    const isExec3 = exec === 'CAMILA PALMEIRA HIPOLITO';
+    const tier50 = sellers.filter(s => s.tpv >= 50000).length;
+
+    // Also get exec consolidated message
+    const execMsgCons = genMsgExecConsolidado(nm, sellers);
+    const encExecCons = encodeURIComponent(execMsgCons);
+    const rowData = sellers.slice(0, 10).map(s => {
+      const al = buildSellerAlerts(s, isExec3);
+      const topTipo = al.some(a=>a.tipo==='critico')?'critico':al.some(a=>a.tipo==='atencao')?'atencao':al.length?'info':'ok';
+      const m0c = s.tpv_m0>=20000?'var(--gn)':s.tpv_m0>0?'var(--am)':'var(--rd)';
+      const churnAl = al.find(a=>a.msgKey==='churn'||a.msgKey==='trend_queda');
+      const trendIco = s.tpv_m1>0?(s.tpv_m0>=s.tpv_m1?'<span style="color:var(--gn)">⬆</span>':'<span style="color:var(--rd)">⬇</span>'):'';
+      const stMap={'critico':'🔴','atencao':'🟡','info':'🔵','ok':'✅'};
+      return `<tr>
+        <td style="font-weight:700;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${s.seller}">${s.seller}</td>
+        <td><span style="font-weight:800;color:${m0c}">${s.tpv_m0>0?fK(s.tpv_m0):'—'}</span> ${trendIco}</td>
+        <td style="color:#888;font-size:10px">${s.tpv_m1>0?fK(s.tpv_m1):'—'}</td>
+        <td style="font-size:10px">${churnAl?'<span style="color:var(--rd);font-weight:700">−'+churnAl.dropPct+'%</span>':s.tpv_m0===0&&s.tpv_m1>0?'<span style="color:var(--rd)">parou</span>':''}</td>
+        <td style="text-align:center">${s.pix==='1'?'<span style="color:var(--gn)">✓</span>':'<span style="color:var(--rd)">✗</span>'}</td>
+        <td style="text-align:center">${s.opf==='1'?'<span style="color:var(--gn)">✓</span>':'<span style="color:var(--rd)">✗</span>'}</td>
+        <td style="text-align:center">${s.swe==='1'?'<span style="color:var(--gn)">✓</span>':'<span style="color:var(--rd)">✗</span>'}</td>
+        <td style="font-size:10px">${stMap[topTipo]||''} ${al.length>0&&topTipo!=='ok'?al.length+' alert'+( al.length>1?'as':'a'):''}</td>
+      </tr>`;
+    }).join('');
+
+    return `<div class="hub-cart-exec">
+      <div class="hce-head" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display==='none'?'block':'none'">
+        <h3>${nm} ${isExec3 ? '⭐ Exec 3' : ''}</h3>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span style="font-size:11px;color:#7fa8d4">${sellers.length} sellers · ${fK(tpvTotal)}</span>
+          ${semOPF > 0 ? `<span class="dhc-badge dhb-critico">💥 ${semOPF} sem OPF≥20k</span>` : ''}
+          ${sem > 0 ? `<span class="dhc-badge dhb-critico">⛔ ${sem} sem fat.</span>` : ''}
+          ${isExec3 ? `<span class="dhc-badge ${tier50 >= Math.ceil(sellers.length / 2) ? 'dhb-ok' : 'dhb-atencao'}">${tier50} sellers ≥50k</span>` : ''}
+          <span class="hce-meta">▼</span>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:11px">
+          <thead><tr style="background:#f5f5f5">
+            <th style="padding:6px 10px;text-align:left;font-size:9px;font-weight:800;text-transform:uppercase;border-bottom:2px solid var(--bdr)">Seller</th>
+            <th style="padding:6px 10px;font-size:9px;font-weight:800;text-transform:uppercase;border-bottom:2px solid var(--bdr)">TPV M0</th>
+            <th style="padding:6px 10px;font-size:9px;font-weight:800;text-transform:uppercase;border-bottom:2px solid var(--bdr)">M1 (mai)</th>
+            <th style="padding:6px 10px;font-size:9px;font-weight:800;text-transform:uppercase;border-bottom:2px solid var(--bdr)">Churn</th>
+            <th style="padding:6px 10px;text-align:center;font-size:9px;font-weight:800;border-bottom:2px solid var(--bdr)">PIX</th>
+            <th style="padding:6px 10px;text-align:center;font-size:9px;font-weight:800;border-bottom:2px solid var(--bdr)">OPF</th>
+            <th style="padding:6px 10px;text-align:center;font-size:9px;font-weight:800;border-bottom:2px solid var(--bdr)">SWE</th>
+            <th style="padding:6px 10px;font-size:9px;font-weight:800;border-bottom:2px solid var(--bdr)">Status</th>
+          </tr></thead>
+          <tbody>${rowData}</tbody>
+        </table>
+        ${sellers.length > 10 ? `<div style="padding:8px 12px;font-size:10px;color:#888;text-align:center">+${sellers.length - 10} sellers — ver Tabela Completa</div>` : ''}
+        <div style="background:var(--bl);border-radius:0 0 10px 10px;padding:10px 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span style="font-size:10px;font-weight:700;color:#7fa8d4;flex:1">📋 Mensagem consolidada para ${nm.split(' ')[0]}</span>
+          <button class="msg-btn mb-bl" style="font-size:10px;padding:5px 10px" onclick="navigator.clipboard?.writeText(decodeURIComponent('${encExecCons}')).then(()=>toast('Copiado!',true))">📋 Copiar</button>
+          <button class="msg-btn mb-wa" style="font-size:10px;padding:5px 10px" onclick="window.open('https://wa.me/?text=${encExecCons}','_blank')">📱 WhatsApp</button>
+        </div>
+      </div>
+    </div>`;
+  }).join(''));
+}
+window.renderHubCart = renderHubCart;
+
+// ── Table view wrapper ──
+function renderCarteiraTable_() {
+  renderCarteiraPage_table();
+}
+window.renderCarteiraTable_ = renderCarteiraTable_;
+
+
+/* expose handlers to global scope for inline HTML attributes */
+window.onFileGer=onFileGer;window.onFileCart=onFileCart;
+window.goPage=goPage;window.openPanel=openPanel;window.closePanel=closePanel;
+window.setTab=setTab;window.filterCart=filterCart;window.sortCart=sortCart;
+window.toggleQuadro=toggleQuadro;window.toggleTd=toggleTd;
+window.setPW=setPW;window.setMW=setMW;window.regenMsg=regenMsg;
+window.copyMsg=copyMsg;window.sendWA=sendWA;window.sendEmail=sendEmail;
+window.upSim=upSim;window.setRat=setRat;window.setCultRat=setCultRat;
+window.renderDirecionamentos=renderDirecionamentos;
+window.setDirExec=setDirExec;
+window.setDirStatus=setDirStatus;
+window.toggleDirCard=toggleDirCard;
+window.renderHubCart=renderHubCart;
+window.renderCarteiraTable_=renderCarteiraTable_;
+</script>
+</body>
+</html>
